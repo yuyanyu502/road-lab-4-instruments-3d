@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="format-detection" content="telephone=no" />
+<title>道路工程实验室 · 四台仪器高精度 3D 扫码实训平台</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --brand: #0f4c81;
+    --brand-2: #1d6fa5;
+    --brand-light: #e0f2fe;
+    --danger: #dc2626;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --lcd-bg: #a7b98f;
+    --lcd-ink: #1b2814;
+    --nav-h: 60px;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 500px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    box-shadow: 0 0 32px rgba(15,23,42,0.10);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(135deg, #0b3a63, #0f4c81);
+    color: #fff; padding: 10px 12px 8px;
+  }
+  .topbar-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+  }
+  .topbar-title { font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+  .topbar-sub { font-size: 11px; opacity: 0.86; }
+  .audio-badge {
+    font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32);
+    color: #fff; cursor: pointer; white-space: nowrap;
+  }
+  .audio-badge.muted { background: rgba(220,38,38,0.88); }
+  .inst-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  }
+  .inst-tab {
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.10);
+    color: #e2e8f0; border-radius: 8px; padding: 6px 3px; font-size: 11px; font-weight: 700;
+    cursor: pointer; text-align: center; line-height: 1.25; transition: all 0.16s;
+  }
+  .inst-tab.active {
+    background: #ffffff; color: var(--brand); border-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .content { padding: 10px 11px 14px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 11px; margin-bottom: 10px;
+    box-shadow: 0 1px 5px rgba(15,23,42,0.06);
+  }
+  .hidden { display: none !important; }
+
+  /* ===== 3D 舞台 ===== */
+  .stage-card {
+    padding: 0; overflow: hidden; background: #0b1220; border: 1px solid #1e293b;
+    position: relative;
+  }
+  .stage-card.expanded {
+    position: fixed; inset: 0; z-index: 90; max-width: none; margin: 0; border-radius: 0;
+    display: flex; flex-direction: column;
+  }
+  .stage-canvas-wrap {
+    position: relative; width: 100%; height: 262px; background: radial-gradient(circle at 50% 35%, #24344d, #0f172a);
+    touch-action: none; user-select: none; overflow: hidden;
+  }
+  .stage-card.expanded .stage-canvas-wrap { height: 100%; flex: 1; }
+  #three-canvas { width: 100%; height: 100%; display: block; }
+  .stage-hud-top {
+    position: absolute; top: 8px; left: 8px; right: 8px; z-index: 5;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none;
+  }
+  .stage-pill {
+    background: rgba(15,23,42,0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: #e2e8f0; border: 1px solid rgba(148,163,184,0.32); border-radius: 999px;
+    padding: 4px 9px; font-size: 10.5px; font-weight: 600; pointer-events: auto;
+  }
+  .cam-btns { display: flex; gap: 4px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .cam-btn {
+    background: rgba(15,23,42,0.72); backdrop-filter: blur(8px); color: #f8fafc;
+    border: 1px solid rgba(148,163,184,0.35); border-radius: 7px; padding: 4px 7px;
+    font-size: 10.5px; font-weight: 700; cursor: pointer;
+  }
+  .cam-btn:active { background: var(--brand); }
+  .callout-3d {
+    position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 5;
+    background: rgba(15,23,42,0.76); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(56,189,248,0.45); border-radius: 10px; padding: 6px 10px;
+    color: #f8fafc; font-size: 11.5px; display: flex; align-items: center; gap: 7px;
+    pointer-events: none;
+  }
+  .callout-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8; flex: 0 0 auto;
+  }
+  .stage-loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(11,18,32,0.85); color: #cbd5e1; font-size: 12.5px; z-index: 6; text-align: center; padding: 16px;
+  }
+
+  /* ===== 字幕与播放器 ===== */
+  .subtitle-box {
+    background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+  }
+  .sub-meta {
+    display: flex; justify-content: space-between; font-size: 11.5px;
+    color: #93c5fd; margin-bottom: 5px; font-weight: 700;
+  }
+  .sub-text { font-size: 13.8px; line-height: 1.62; min-height: 58px; color: #f8fafc; }
+  .sub-progress-wrap { height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .sub-progress { height: 100%; width: 0%; background: #38bdf8; transition: width 0.14s linear; }
+  .fallback-note { margin-top: 6px; font-size: 11px; color: #fde68a; }
+  .player-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    border: none; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; background: #e2e8f0; color: var(--ink);
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-sm { padding: 6px 9px; font-size: 11.5px; }
+  .chapter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; margin-top: 8px; }
+  .pill {
+    flex: 0 0 auto; font-size: 11px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
+  }
+  .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .env-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .env-chip {
+    font-size: 11.5px; padding: 6px 9px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;
+  }
+  .env-chip.active { background: var(--brand-light); border-color: var(--brand); color: var(--brand); font-weight: 700; }
+
+  /* ===== 仪器 1:1 实体控制面板 ===== */
+  .hl-ring { outline: 3px solid #ef4444 !important; outline-offset: 2px; }
+
+  /* LRK-WH802L */
+  .lrk-panel { background: #eceee9; border: 2px solid #cbd5e1; border-radius: 14px; padding: 10px; }
+  .lrk-head { background: #334155; color: #fff; text-align: center; font-size: 12.5px; font-weight: 800; padding: 4px; border-radius: 6px; margin-bottom: 7px; }
+  .lrk-lcd {
+    background: #879678; color: #1b2814; border: 5px solid #475569; border-radius: 7px;
+    min-height: 98px; padding: 7px 9px; font-family: "Consolas", monospace; font-size: 12px; line-height: 1.45;
+  }
+  .lrk-lcd.on { background: var(--lcd-bg); }
+  .lrk-line.sel { background: #1b2814; color: var(--lcd-bg); padding: 0 4px; border-radius: 2px; }
+  .lrk-warn { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; padding: 4px 8px; background: rgba(220,38,38,0.08); border-radius: 6px; }
+  .lrk-deck { display: grid; grid-template-columns: 70px 1fr; gap: 8px; }
+  .lrk-pwr { background: rgba(255,255,255,0.65); border: 1px solid #cbd5e1; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 7px 4px; }
+  .rocker { width: 42px; height: 62px; border-radius: 7px; border: 2px solid #64748b; background: #1e293b; color: #fff; font-weight: 800; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 6px 0; cursor: pointer; }
+  .rocker.on { border-color: #16a34a; background: #14532d; }
+  .lrk-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; background: #d6dfd8; padding: 5px; border-radius: 9px; border: 1px solid #94a3b8; }
+  .lk { height: 40px; border-radius: 6px; border: 1px solid rgba(15,23,42,0.25); background: #3f6f8f; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .lk.fn { background: #8f7b52; font-size: 12.5px; }
+  .lk.ok { background: #46788e; font-size: 12.5px; }
+  .lk:active { transform: translateY(1px); filter: brightness(1.18); }
+
+  /* SYD-2801F */
+  .pen-panel { background: #18181b; color: #f8fafc; border-radius: 12px; padding: 10px; border: 2px solid #3f3f46; }
+  .pen-top { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .pen-box { background: #09090b; border: 1px solid #3f3f46; border-radius: 7px; padding: 6px; text-align: center; font-family: "Consolas", monospace; }
+  .pen-box .v { font-size: 17px; font-weight: 800; color: #4ade80; }
+  .pen-box .v.red { color: #ef4444; }
+  .pen-box .l { font-size: 10px; color: #94a3b8; }
+  .pen-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .pk { height: 38px; border-radius: 7px; border: 1px solid #52525b; background: #27272a; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .pk.on { background: #15803d; border-color: #22c55e; }
+  .pk.lamp { background: #854d0e; border-color: #facc15; }
+
+  /* BM-X5 */
+  .bmx-panel { background: linear-gradient(180deg,#caa24e,#b88d36); border: 2px solid #8c6a24; border-radius: 14px; padding: 9px; }
+  .bmx-inner { background: #e2e8f0; border: 2px solid #94a3b8; border-radius: 9px; padding: 7px; }
+  .bmx-grid { display: grid; grid-template-columns: 1.25fr 30px 1fr; gap: 5px; }
+  .bmx-lcd { background: #1e293b; color: #bae6fd; border-radius: 6px; padding: 6px; min-height: 78px; font-family: "Consolas", monospace; font-size: 11px; line-height: 1.42; border: 2px solid #475569; margin-bottom: 5px; }
+  .bmx-lcd.on { background: #172554; }
+  .bmx-fn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .bmx-abcd { display: flex; flex-direction: column; gap: 4px; justify-content: space-between; }
+  .bmx-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .bk { height: 31px; border-radius: 5px; border: 1px solid #334155; background: #4e7ca1; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; }
+  .bk.start { background: #1e9e68; border-color: #14532d; }
+  .bk.clr { background: #94a3b8; color: #0f172a; }
+
+  /* SYD-2806F */
+  .sp-panel { background: #1e293b; color: #f8fafc; border-radius: 12px; padding: 10px; border: 2px solid #334155; }
+  .sp-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .sp-m { background: #09090b; border: 1px solid #334155; border-radius: 7px; padding: 6px; text-align: center; font-family: "Consolas", monospace; }
+  .sp-m .v { font-size: 16px; font-weight: 800; color: #4ade80; }
+  .sp-m .l { font-size: 10px; color: #94a3b8; }
+  .sp-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .spb { height: 38px; border-radius: 7px; border: 1px solid #475569; background: #334155; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .spb.on { background: #15803d; border-color: #22c55e; }
+  .spb.heat { background: #b91c1c; border-color: #ef4444; }
+
+  /* 考核与手册 */
+  .task-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 9px; border: 1px solid #e2e8f0; margin-bottom: 6px; font-size: 12.5px; }
+  .task-item.done { background: #f0fdf4; border-color: #86efac; }
+  .cert-box { border: 2px solid var(--brand); border-radius: 12px; padding: 12px; background: linear-gradient(180deg, #f8fafc, #eff6ff); margin-top: 8px; }
+  .manual-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+  .manual-table th, .manual-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
+  .manual-table th { background: #f1f5f9; }
+  .manual-table input { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 12px; }
+
+  /* 底部导航 */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 500px; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom); background: #ffffff;
+    border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 45;
+  }
+  .nav-item { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .nav-item .ico { font-size: 17px; line-height: 1; }
+  .nav-item.active { color: var(--brand); font-weight: 800; }
+
+  @media print {
+    .topbar, .bottom-nav, #stage-card, #panel-video, #panel-sim, #panel-exam, #panel-hardware, .no-print { display: none !important; }
+    #panel-manual { display: block !important; }
+    .app-shell { max-width: 100%; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div id="top-title" class="topbar-title">LRK-WH802L 沥青无核密度仪</div>
+        <div id="top-sub" class="topbar-sub">高精度 3D 实时演示 · 本地 MP3 语音实训</div>
+      </div>
+      <button id="btn-mute" class="audio-badge" type="button">🔊 语音开</button>
+    </div>
+    <div class="inst-tabs" id="inst-tabs">
+      <button class="inst-tab active" data-inst="lrk-wh802l" type="button">LRK-WH802L<br/>无核密度仪</button>
+      <button class="inst-tab" data-inst="syd-2801f" type="button">SYD-2801F<br/>针入度仪</button>
+      <button class="inst-tab" data-inst="bm-x5" type="button">BM-X5<br/>摆式摩擦仪</button>
+      <button class="inst-tab" data-inst="syd-2806f" type="button">SYD-2806F<br/>软化点仪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <aside class="card" style="font-size:12px;line-height:1.5">
+      <strong>课堂仿真 · 非现场检测依据。</strong> 针入度、软化点旁白沿用已废止的 JTG E20—2011 教案；
+      实测请查阅 <a href="https://xxgk.mot.gov.cn/2020/jigou/glj/202508/t20250822_4175218.html" target="_blank" rel="noopener noreferrer">JTG 3410—2025</a> 和经核准的仪器规程。
+      BM-X5 数显法应核对 T 0969；T 0964 为指针型。仿真数据不可用于工程验收。
+    </aside>
+    <!-- 共享高精度 3D 渲染舞台 -->
+    <section id="stage-card" class="card stage-card">
+      <div class="stage-canvas-wrap" id="stage-wrap">
+        <canvas id="three-canvas"></canvas>
+        <div class="stage-hud-top">
+          <span class="stage-pill">✋ 单指拖转 · 双指缩放</span>
+          <div class="cam-btns">
+            <button class="cam-btn" id="cam-overview" type="button">全景</button>
+            <button class="cam-btn" id="cam-closeup" type="button">特写</button>
+            <button class="cam-btn" id="cam-expand" type="button">⛶ 大屏</button>
+          </div>
+        </div>
+        <div class="callout-3d" id="callout-3d">
+          <span class="callout-dot"></span>
+          <span id="callout-text">3D 高精度物理模型就绪 · 点击播放启动自动分镜演示</span>
+        </div>
+        <div id="stage-loading" class="stage-loading">正在初始化 PBR 3D 引擎与仪器模型…</div>
+      </div>
+    </section>
+
+    <!-- 1. 3D 教学视频控制区 -->
+    <section id="panel-video">
+      <div class="subtitle-box">
+        <div class="sub-meta">
+          <span id="vid-chapter">章节加载中</span>
+          <span id="vid-step-counter">1 / 16</span>
+        </div>
+        <div id="vid-subtitle" class="sub-text">点击下方“开始播放”启动带真人配音与自动推拉特写运镜的 3D 教学演示。</div>
+        <div class="sub-progress-wrap"><div id="vid-progress" class="sub-progress"></div></div>
+        <div id="vid-fallback-note" class="fallback-note hidden"></div>
+      </div>
+      <div class="card">
+        <div class="player-controls">
+          <button id="btn-play" class="btn btn-primary" type="button">▶ 开始播放</button>
+          <button id="btn-prev" class="btn btn-sm" type="button">上一步</button>
+          <button id="btn-next" class="btn btn-sm" type="button">下一步</button>
+          <select id="sel-rate" class="btn btn-sm" aria-label="语速">
+            <option value="0.85">0.85x 慢速</option>
+            <option value="1" selected>1.0x 标准</option>
+            <option value="1.15">1.15x 稍快</option>
+          </select>
+          <label style="font-size:11.5px;color:#475569;display:flex;align-items:center;gap:4px;">
+            <input id="chk-pause-ch" type="checkbox" /> 节末停顿
+          </label>
+        </div>
+        <div id="chapter-pills" class="chapter-pills"></div>
+      </div>
+    </section>
+
+    <!-- 2. 真机仿真工况条 -->
+    <section id="panel-sim" class="card hidden">
+      <div id="sim-env-box"></div>
+    </section>
+
+    <!-- 3. 实操考核区 -->
+    <section id="panel-exam" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div id="exam-title" style="font-size:13.5px;font-weight:800;">学生实操闯关考核（共 5 关）</div>
+        <span id="exam-score-tag" style="font-size:12px;font-weight:800;color:var(--brand);">得分：0 / 100</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="stu-name" placeholder="姓名（生成凭证）" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+        <input id="stu-id" placeholder="学号" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+      </div>
+      <div id="exam-tasks"></div>
+      <div id="exam-cert" class="cert-box hidden"></div>
+    </section>
+
+    <!-- 共享 1:1 实体按键面板容器 -->
+    <section id="panel-hardware" class="card" style="padding:10px;"></section>
+
+    <!-- 4. 图文手册与随堂记录表 -->
+    <section id="panel-manual" class="hidden"></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="video" type="button"><span class="ico">🎬</span><span>3D教学</span></button>
+    <button class="nav-item" data-tab="sim" type="button"><span class="ico">🎛️</span><span>真机仿真</span></button>
+    <button class="nav-item" data-tab="exam" type="button"><span class="ico">📝</span><span>实操考核</span></button>
+    <button class="nav-item" data-tab="manual" type="button"><span class="ico">📘</span><span>图文手册</span></button>
+  </nav>
+</div>
+
+<!-- 仅加载站内托管的 three.min.js -->
+<script>
+(function loadThree(cb) {
+  const urls = [
+    "./libs/three.min.js"
+  ];
+  let idx = 0;
+  function next() {
+    if (window.THREE) { cb(); return; }
+    if (idx >= urls.length) {
+      document.getElementById("stage-loading").textContent = "未加载到 Three.js（请先运行 scripts/fetch_threejs.py 下载至 libs/three.min.js）";
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = urls[idx++];
+    s.onload = () => cb();
+    s.onerror = () => next();
+    document.head.appendChild(s);
+  }
+  next();
+})(function onThreeReady() {
+  window.__initRoadLab3D && window.__initRoadLab3D();
+});
+</script>
+
+<script>
+const ALL_SCRIPTS = {"lrk-wh802l": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "外观面板与核心警示", "text": "欢迎学习 LRK-WH802L 沥青无核密度仪标准操作课程。本仪器采用高频电磁场法，无辐射、测量快。请重点记住面板中央的红色警示：测试开始后，绝对不能触摸仪器，也不能将脚或金属物体靠近底座，否则电磁场受扰会导致数据严重失真。", "action": {"type": "highlight", "target": "warning"}, "cam": "closeup_warn", "badge": "红线警示：测试中严禁触碰机身"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "按键布局与电源开关", "text": "面板左下方是带防水罩的船型电源开关，右侧是四乘四薄膜按键矩阵，包含零到九数字键、小数点、上下方向键、计算键、取消键和确认键。日常搬运时，请双手提握左右两侧旋钮或手柄，切勿摔碰底部感应盘。", "action": {"type": "highlight", "target": "keypad"}, "cam": "closeup_keys", "badge": "左侧防水电源开关 · 右侧4×4薄膜按键"}, {"id": "s03", "chapter": 1, "chapter_title": "二、开机自检与标准块核验", "title": "打开电源并完成预热", "text": "下面进入实操演示。首先，将仪器平稳放置在配套的高密度标准块上，按下左下角电源开关开机。屏幕亮起后，仪器会自动进行电量检测与传感器自检，请耐心等待进入主菜单界面。", "action": {"type": "power_on", "surface": "std_block"}, "cam": "overview", "badge": "平稳放置于标准校准块并开机自检"}, {"id": "s04", "chapter": 1, "chapter_title": "二、开机自检与标准块核验", "title": "执行标准块检定", "text": "正式上路测试前，必须先用标准块核对仪器状态。在主菜单中选择标准块检定，按下确认键开始三秒扫描。注意观察，扫描期间手必须完全离开仪器。若实测读数在标准值允许误差范围内，说明仪器状态正常。", "action": {"type": "run_std_check"}, "cam": "closeup_scan", "badge": "标准块 3 秒电磁扫描 · 双手完全撤离"}, {"id": "s05", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "进入参数设置界面", "text": "不同沥青混合料的密度和厚度不同，测量前必须核对并输入准确参数。按向下方向键移动光标至参数设置，然后按确认键进入混合料参数菜单。", "action": {"type": "goto_params"}, "cam": "closeup_lcd", "badge": "进入混合料参数设置菜单"}, {"id": "s06", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入最大理论密度 2.485", "text": "第一项是最大理论密度，这是计算压实度的核心基准。我们以 AC-13 混合料为例，依次按下数字 2、小数点、4、8、5，再按确认键保存。输入错误时，可以随时按取消键清除重输。", "action": {"type": "input_param", "field": "maxDensity", "keys": ["2", ".", "4", "8", "5", "确认"]}, "cam": "closeup_keys", "badge": "逐键输入最大理论密度 2.485 g/cm³"}, {"id": "s07", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入铺层厚度 50 mm", "text": "接下来设置沥青面层的铺层厚度。按向下键选中铺层厚度，依次按下 5 和 0，将厚度设为 50 毫米，按确认键保存。厚度设置直接影响电磁场的有效穿透深度，务必与实际压实厚度一致。", "action": {"type": "input_param", "field": "thickness", "keys": ["5", "0", "确认"]}, "cam": "closeup_keys", "badge": "逐键输入铺层厚度 50 mm"}, {"id": "s08", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入公称最大粒径 13.2 mm", "text": "第三项是公称最大粒径。按向下键选中该项，依次输入 1、3、小数点、2，按确认键保存。至此，混合料基本参数全部设置完成，按取消键返回主菜单。", "action": {"type": "input_param", "field": "aggSize", "keys": ["1", "3", ".", "2", "确认", "取消"]}, "cam": "closeup_keys", "badge": "逐键输入公称最大粒径 13.2 mm"}, {"id": "s09", "chapter": 3, "chapter_title": "四、钻芯标定与修正值反算", "title": "为何需要钻芯标定", "text": "由于不同石料的介电常数存在差异，首次检测某一种新配合比路面时，必须用现场钻芯法实测的毛体积密度来标定无核密度仪。我们移动光标进入钻芯标定菜单。", "action": {"type": "goto_calib"}, "cam": "closeup_lcd", "badge": "进入钻芯标定与偏置修正菜单"}, {"id": "s10", "chapter": 3, "chapter_title": "四、钻芯标定与修正值反算", "title": "输入钻芯密度自动反算偏置", "text": "假设现场钻芯实测密度为 2.380 克每立方厘米，而仪器原始读数为 2.345。我们依次输入 2、小数点、3、8、0 并按确认键，仪器会自动计算出正 0.035 的密度修正偏置并写入系统，后续所有测点都将自动应用该修正值。", "action": {"type": "run_calib", "keys": ["2", ".", "3", "8", "0", "确认", "取消"]}, "cam": "closeup_keys", "badge": "输入钻芯密度 2.380 自动反算 +0.035 偏置"}, {"id": "s11", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "测点清理与规范放置", "text": "回到路面实测环节。依据公路路基路面现场测试规程，先将测点表面清扫干净，确认无明水、无松散浮料。将仪器平稳轻放于第一个测点中心，进入路面测试界面。", "action": {"type": "goto_measure", "surface": "road_dry"}, "cam": "overview", "badge": "清扫干燥路面，放置于第 1 测点"}, {"id": "s12", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "错误示范：测试中触碰仪器", "text": "先看一个课堂上最常见的错误操作。按下确认键开始扫描后，如果手还搭在仪器外壳上，仪器会立刻监测到电磁场异常波动，屏幕弹出干扰告警，本次测量作废。切记：按下确认键后手要马上撤离。", "action": {"type": "measure_touch_error"}, "cam": "closeup_hand", "badge": "错误示范：扫描中误触导致电磁场受扰作废"}, {"id": "s13", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "正确完成第 1 点测量", "text": "现在进行规范操作。按确认键启动测量并立即松手，等待三秒倒计时结束并听到嘀声提示，屏幕稳定显示第 1 点的实测密度、压实度与空隙率。", "action": {"type": "measure_point", "pointIndex": 1}, "cam": "closeup_scan", "badge": "规范操作：按确认后立即撤手完成第 1 点"}, {"id": "s14", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "梅花形布点完成第 2 至第 5 点", "text": "为了消除局部骨料不均带来的误差，单点测试通常采用五点梅花形布点法：以第一点为中心，在其四周约 15 厘米处顺时针依次移动仪器，完成第 2、3、4、5 点的测量。", "action": {"type": "measure_remaining_points"}, "cam": "top_points", "badge": "梅花形布点（间距 15 cm）完成 5 点测量"}, {"id": "s15", "chapter": 5, "chapter_title": "六、一键统计、记录与关机维护", "title": "按下计算键输出五点统计结果", "text": "五点全部测完后，按下左下角的计算键。屏幕将自动汇总五点平均密度、平均压实度、标准差以及是否满足规范要求。请及时将数据抄录到实验记录表中。", "action": {"type": "show_stats"}, "cam": "closeup_lcd", "badge": "按【计算】键输出五点平均压实度"}, {"id": "s16", "chapter": 5, "chapter_title": "六、一键统计、记录与关机维护", "title": "规范关机与日常收纳", "text": "实验结束后，先关闭左下角电源开关，用干布擦拭仪器底部感应盘上的沥青油渍与灰尘，切忌使用汽油等强溶剂擦洗，随后放回防震仪器箱并定期充电。本节教学到此结束，请切换至真机仿真或实操考核开始练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "规范关机、干布擦净底盘并收纳"}], "syd-2801f": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "认识 SYD-2801F 针入度试验器", "text": "欢迎学习上海昌吉 SYD-2801F 沥青针入度试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0604，用于测定道路石油沥青和改性沥青在规定温度、荷载与时间下的针入度，单位为 0.1 毫米。", "action": {"type": "highlight", "target": "panel"}, "cam": "overview", "badge": "SYD-2801F 针入度试验器 · T 0604"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "主要部件与面板按键", "text": "仪器上方是数显位移计和垂直标尺，中间是带玻璃恒温水浴皿的试验台与水准泡，左侧配有鹅颈照明灯。下方控制面板左侧为电源和照明开关，右侧为 5 秒电磁释放定时显示与时间、清零、启动等功能键。", "action": {"type": "highlight", "target": "bath"}, "cam": "overview", "badge": "垂直标尺 · 鹅颈照明 · 玻璃恒温浴皿"}, {"id": "s03", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "调节底座水准泡", "text": "试验前，首先旋转底座调平脚，观察台面前方的圆形水准泡，确保气泡完全居中。若仪器未调平，标准针下落时会与套筒产生偏心摩擦，导致针入度实测值偏小。", "action": {"type": "level_up"}, "cam": "closeup_level", "badge": "旋转底座调平脚使圆形水准泡居中"}, {"id": "s04", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "开机、开灯并核对恒温", "text": "按下左下角电源开关和照明开关。将已在 25 摄氏度恒温水浴中保温 1.5 小时的沥青试样皿移入玻璃平底皿中，确认水面没过试样表面至少 10 毫米，标准组合针总质量为 100 克。", "action": {"type": "power_and_light"}, "cam": "closeup_panel", "badge": "开启电源与照明 · 25℃保温 1.5h / 100g"}, {"id": "s05", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "确认 5 秒定时参数", "text": "常规 25 摄氏度针入度试验的贯入时间为 5.0 秒。检查右侧定时器是否显示 5.0 秒，如需测定 5 摄氏度或特殊试验，可按时间键切换至 60.0 秒。", "action": {"type": "check_time"}, "cam": "closeup_panel", "badge": "核对右侧红色数码管定时 5.0s"}, {"id": "s06", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "慢降对针与位移清零", "text": "这是最关键的一步：借助左侧照明灯，缓慢下调升降架，使标准针针尖刚好与沥青表面上的针尖倒影相切。确认接触无误后，按下位移计清零键，使数显读数归零。", "action": {"type": "align_and_zero"}, "cam": "macro_needle", "badge": "微距特写：针尖刚好与沥青表面倒影相切并清零"}, {"id": "s07", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "完成第 1 点 5 秒贯入", "text": "一切就绪后，按下启动键。电磁离合器释放标准针自由下落 5.0 秒后自动锁紧。读数稳定后，记录第 1 点针入度值，例如 68.5，即 6.85 毫米。", "action": {"type": "run_test", "point": 1}, "cam": "macro_needle", "badge": "电磁释放自由贯入 5.0 秒 · 记录第 1 点"}, {"id": "s08", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "清洗针尖并完成第 2、3 点", "text": "每次测试后必须用蘸有溶剂的软布擦净标准针，重新对针并清零，且每个测点之间以及测点与盛样皿边缘的距离均不得小于 10 毫米。现在依次完成第 2 点与第 3 点测量。", "action": {"type": "run_remaining"}, "cam": "closeup_bath", "badge": "擦净针尖 · 测点间距 ≥10mm 完成第 2、3 点"}, {"id": "s09", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "允许误差判定与取平均值", "text": "同一试样至少平行试验三次。当针入度在 50 至 149 之间时，三次读数的最大值与最小值之差不得大于 4 个单位。满足要求后取三次平均值并修约至整数作为最终结果。", "action": {"type": "show_summary"}, "cam": "closeup_panel", "badge": "3 点极差 ≤4 (0.1mm) 合格并修约至整数"}, {"id": "s10", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "规范关机与标准针保养", "text": "试验完毕后，关闭照明和电源开关，取下标准针擦净沥青并装入保护套管，倒空玻璃浴皿擦干台面。本节教学结束，请切换到真机仿真或实操考核练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "关闭照明与电源 · 擦净标准针装入护套"}], "bm-x5": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "认识 BM-X5 数显摆式仪", "text": "欢迎学习 BM-X5 型智能数字化摆式摩擦系数测定仪操作课程。本仪器依据公路路基路面现场测试规程 T 0964，用于评定潮湿状态下沥青及水泥混凝土路面的抗滑性能，输出摆值 BPN。", "action": {"type": "highlight", "target": "panel"}, "cam": "overview", "badge": "BM-X5 数显摆式摩擦系数测定仪 · T 0964"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "面板功能区划分", "text": "面板左侧为液晶显示屏与上下键，下方设有选择、设置、左右方向、打印、标定、返回和清除键；中间一列为 a、b、c、d 快捷功能键；右侧为数字键盘及查询、绿色启动和确认键。", "action": {"type": "highlight", "target": "keypad"}, "cam": "closeup_panel", "badge": "芥末黄面板：蓝底LCD · a-d键 · 绿色启动键"}, {"id": "s03", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "开机并调节底座水平", "text": "将摆式仪平稳放置于清扫干净的测点路面上，使摆的摆动方向与行车方向一致。旋转底座调平螺丝使水准泡居中，然后打开电源开机进入主界面。", "action": {"type": "level_and_power"}, "cam": "overview", "badge": "摆动方向与行车一致 · 调平水准泡并开机"}, {"id": "s04", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "执行空摆校零（标定）", "text": "正式测试前必须校核零点。将摆臂抬高至不接触路面的高度，挂上右侧释放开关，按下标定键并点击绿色启动键空摆一次，确认屏幕回零读数为 0 BPN。", "action": {"type": "zero_calib"}, "cam": "side_swing", "badge": "抬高摆臂空摆校零 · 确认 0 BPN"}, {"id": "s05", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "校核 126 毫米滑动长度", "text": "将 126 毫米标准标尺紧贴橡胶滑块下方，微调立柱升降手轮，使摆臂左右轻摆时，橡胶片边缘刚好与标尺两端刻线对齐。滑动长度不准是现场误差的最大来源，务必反复核对。", "action": {"type": "check_126"}, "cam": "macro_ruler", "badge": "微距校核：橡胶片边缘对齐 126mm 红刻线"}, {"id": "s06", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "逐键输入路面潮湿温度", "text": "由于橡胶片弹性受温度影响，需将实测摆值换算为标准 20 摄氏度摆值。按下设置键进入温度输入，我们以路面温度 25 摄氏度为例，依次按下数字 2、5，再按确认键保存。", "action": {"type": "set_temp", "keys": ["设置", "2", "5", "确认"]}, "cam": "closeup_panel", "badge": "按【设置】逐键输入路面潮湿温度 25℃"}, {"id": "s07", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "错误示范：未洒水直接摆测", "text": "注意！规范要求测定潮湿路面抗滑值。若忘记洒水直接按下启动键，橡胶片在干燥路面摩阻异常偏高，结果无效。每次摆测前必须用喷壶充分洒水湿润测点。", "action": {"type": "dry_error"}, "cam": "side_swing", "badge": "错误示范：未洒水干燥路面摆测无效"}, {"id": "s08", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "充分洒水并完成第 1 次摆测", "text": "现在向路面充分洒水湿润，将摆臂拉至右侧水平锁止位，按下绿色启动键释放摆臂。摆臂扫过路面后及时接住防止回弹摔伤橡胶片，屏幕自动记录第 1 次摆值。", "action": {"type": "wet_and_swing1"}, "cam": "macro_spray", "badge": "喷壶充分洒水湿润 · 释放摆臂并及时接住"}, {"id": "s09", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "连续完成第 2 至第 5 次摆测", "text": "每次释放前都需补洒少量清水保持湿润，连续完成其余四次测定。仪器自动校验五次摆值的最大值与最小值之差是否不超过 3 个 BPN 单位。", "action": {"type": "swing_remaining"}, "cam": "side_swing", "badge": "补水连测 5 次 · 自动校验极差 ≤3 BPN"}, {"id": "s10", "chapter": 4, "chapter_title": "五、温度修正与数据查询", "title": "查询 BPN20 换算结果与收尾", "text": "五次测试完成后，按下查询键查看平均摆值及 20 摄氏度温度修正值 BPN20。25 摄氏度时修正值为加 2。试验完毕关闭电源，放松调平螺丝，擦净橡胶片装回黄色仪器箱。", "action": {"type": "show_query"}, "cam": "closeup_panel", "badge": "按【查询】输出 20℃ 修正值 BPN20"}], "syd-2806f": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "认识 SYD-2806F 沥青软化点试验器", "text": "欢迎学习上海昌吉 SYD-2806F 沥青软化点试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0606 环球法，测定沥青试样在规定升温速率下受钢球重力软化下坠 25.4 毫米时的温度。", "action": {"type": "highlight", "target": "beaker"}, "cam": "overview", "badge": "SYD-2806F 沥青软化点试验器 · T 0606 环球法"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "烧杯组件与控制面板", "text": "上方为耐热玻璃烧杯、双试样铜环、3.5 克定位钢球、下承板与底部磁力搅拌子。下方控制面板集成实时浴温、升温速率显示，以及电源、介质选择、搅拌、恒温计时和加热启动按键。", "action": {"type": "highlight", "target": "panel"}, "cam": "closeup_beaker", "badge": "高硼硅烧杯 · 双铜环 · 3.5g钢球 · 25.4mm底板"}, {"id": "s03", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开机并选择加热介质", "text": "打开电源开关。预计软化点在 80 摄氏度以下时，选择蒸馏水作为加热介质，起始温度为 5 摄氏度；若为高软化点沥青超过 80 摄氏度，则必须切换为甘油浴，起始温度为 32 摄氏度。", "action": {"type": "power_and_medium"}, "cam": "closeup_panel", "badge": "开机选介质：≤80℃蒸馏水(5℃) / >80℃甘油(32℃)"}, {"id": "s04", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开启磁力搅拌并保温 15 分钟", "text": "将装好沥青试样环与钢球定位环的试样架浸入 5 摄氏度冰水浴中，开启磁力搅拌使浴温均匀，恒温保持 15 分钟。切记：若不开启磁力搅拌，烧杯上下温差大，会导致升温速率失控。", "action": {"type": "stir_and_soak"}, "cam": "closeup_stir", "badge": "开启磁力搅拌 · 恒温水浴保持 15 分钟"}, {"id": "s05", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "启动加热并监控升温速率", "text": "保温结束后，将两颗 3.5 克钢球分别轻放于试样环中央，按下加热启动键。仪器自动控制升温，三分钟后升温速率应稳定维持在每分钟 5.0 正负 0.5 摄氏度范围内。", "action": {"type": "start_heating"}, "cam": "closeup_beaker", "badge": "放球启动加热 · 稳定控温 5.0±0.5℃/min"}, {"id": "s06", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "记录左、右钢球触底温度", "text": "随着水温升高，沥青逐渐软化下坠。注意观察画面中两颗钢球包裹沥青向下伸展，当钢球刚好触及下方 25.4 毫米底板表面时，仪器自动锁定并记录左球温度 T1 与右球温度 T2。", "action": {"type": "wait_balls_drop"}, "cam": "macro_drop", "badge": "微距特写：双球包裹沥青拉丝下坠触及 25.4mm 底板"}, {"id": "s07", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "极差校核与 0.5℃ 修约", "text": "双球全部落底后，核对两次读数之差。水浴试验时两球温差不得超过 1.0 摄氏度，甘油浴不得超过 2.0 摄氏度。合格后取平均值，并按规范准确修约至 0.5 摄氏度作为沥青软化点。", "action": {"type": "show_result"}, "cam": "closeup_panel", "badge": "核对温差 ≤1.0℃ · 取均值修约至 0.5℃"}, {"id": "s08", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "规范关机与清洗保养", "text": "试验结束后，先关闭加热与搅拌，待烧杯冷却后取出试样架，用热刮刀与清洁剂清理铜环和钢球上的残留沥青，最后关闭总电源。本节教学结束，请切换至真机仿真或实操考核练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "关闭加热搅拌 · 冷却清理铜环与钢球"}]};
+
+const INST_META = {
+  "lrk-wh802l": {
+    title: "LRK-WH802L 沥青无核密度仪",
+    sub: "JTG 3450—2019 (T 0925) · 高精度 3D 实训",
+    short: "无核密度仪"
+  },
+  "syd-2801f": {
+    title: "SYD-2801F 针入度试验器",
+    sub: "上海昌吉 · T 0604 历史教案 3D 实训",
+    short: "针入度试验器"
+  },
+  "bm-x5": {
+    title: "BM-X5 数显摆式摩擦系数测定仪",
+    sub: "BM-X5 · 课堂 3D 仿真（非规程认证）",
+    short: "摆式摩擦仪"
+  },
+  "syd-2806f": {
+    title: "SYD-2806F 沥青软化点试验器",
+    sub: "上海昌吉 · T 0606 环球法历史教案 3D",
+    short: "软化点试验器"
+  }
+};
+
+/* ==================== 本地 MP3 音频引擎（微信 100% 兼容） ==================== */
+const AudioEngine = {
+  el: new Audio(), ctx: null, muted: false, rate: 1.0, _raf: null,
+  init() {
+    this.el.preload = "auto";
+    this.el.setAttribute("playsinline", "true");
+    this.el.setAttribute("webkit-playsinline", "true");
+  },
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !this.ctx) this.ctx = new AC();
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) {}
+  },
+  beep(freq = 880, dur = 0.055, vol = 0.13) {
+    if (this.muted) return;
+    try {
+      this.unlock();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(); osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  stop() {
+    cancelAnimationFrame(this._raf);
+    this.el.onended = null; this.el.onerror = null;
+    this.el.pause(); this.el.currentTime = 0;
+  },
+  playStep(inst, step, onProgress, onFallback) {
+    return new Promise((resolve) => {
+      this.stop();
+      const fallbackMs = Math.max(4500, Math.round((step.text.length * 260) / this.rate));
+      const runFallback = (reason) => {
+        if (onFallback) onFallback(reason);
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / fallbackMs);
+          if (onProgress) onProgress(p);
+          if (p < 1) this._raf = requestAnimationFrame(tick);
+          else resolve();
+        };
+        this._raf = requestAnimationFrame(tick);
+      };
+      if (this.muted) { runFallback("已静音，正在按自然语速展示同步字幕与 3D 动画。"); return; }
+      const src = `./audio/${inst}/${step.id}.mp3`;
+      let settled = false;
+      const finish = () => {
+        if (settled) return; settled = true;
+        cancelAnimationFrame(this._raf);
+        if (onProgress) onProgress(1);
+        resolve();
+      };
+      this.el.src = src; this.el.playbackRate = this.rate;
+      const track = () => {
+        if (settled) return;
+        if (this.el.duration && isFinite(this.el.duration) && onProgress)
+          onProgress(Math.min(1, this.el.currentTime / this.el.duration));
+        this._raf = requestAnimationFrame(track);
+      };
+      this.el.onended = finish;
+      this.el.onerror = () => {
+        if (settled) return; settled = true;
+        runFallback(`未检测到 ${src}（运行 scripts/generate_all_audio.py 生成后自动有声），已切换匀速字幕模式。`);
+      };
+      const p = this.el.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => { if (onFallback) onFallback(""); this._raf = requestAnimationFrame(track); })
+         .catch(() => { if (!settled) { settled = true; runFallback("浏览器限制自动发声，点击“开始播放”可恢复真人语音。"); } });
+      } else { this._raf = requestAnimationFrame(track); }
+    });
+  }
+};
+AudioEngine.init();
+
+/* ==================== 四台仪器共享状态机 ==================== */
+function bmxTempDelta(t) {
+  if (t <= 12) return -2; if (t <= 17) return -1; if (t <= 22) return 0;
+  if (t <= 27) return 2; if (t <= 32) return 3; return 5;
+}
+
+const State = {
+  inst: "lrk-wh802l",
+  tab: "video",
+
+  lrk: {
+    power: false, screen: "off", menuIdx: 0, paramIdx: 0, editing: false, inputBuf: "",
+    surface: "road_dry", params: { maxDensity: 2.485, thickness: 50, aggSize: 13.2, offset: 0.000 },
+    stdResult: null, points: [], scanning: false, scanPct: 0, scanTimer: null,
+    touchFaultCount: 0, handTouch: false, lastKey: "",
+    flags: { stdDone: false, maxDSet: false, thickSet: false, pts3Done: false, statsDone: false }
+  },
+  pen: {
+    leveled: false, power: false, lamp: false, timeSec: 5.0, timerVal: 5.0,
+    aligned: false, zeroed: false, running: false, sample: "70#", penVal: 0.0, points: [],
+    msg: "步骤：1.调平水准泡 → 2.开电源与照明 → 3.对针清零 → 4.按启动完成3点测试。",
+    flags: { leveled: false, alignedZero: false, pt1: false, cleaned: false, pt3: false }
+  },
+  bmx: {
+    power: false, leveled: false, len126: false, wet: false, zeroed: false,
+    mode: "main", temp: 20, inputBuf: "", swings: [], swinging: false, swingAngle: 1.48,
+    sprayPulse: 0, tip: "按[启动]摆测，[查询]看BPN20",
+    flags: { prep: false, zero: false, temp25: false, swing5: false, query: false }
+  },
+  sp: {
+    power: false, medium: "water", stir: false, soaked: false, heating: false,
+    sample: "70#", temp: 5.0, rate: 0.0, t1: null, t2: null, timer: null,
+    msg: "步骤：1.开电源 → 2.选水/甘油浴 → 3.开磁力搅拌 → 4.保温15分 → 5.加热启动。",
+    flags: { power: false, stir: false, soak: false, heat: false, done: false }
+  }
+};
+
+/* ==================== 高精度 PBR Three.js 3D 引擎 ==================== */
+const Stage3D = {
+  ready: false, renderer: null, scene: null, camera: null,
+  groups: {}, meshes: {}, lcdTex: {},
+  orbit: { theta: 0.62, phi: 1.05, dist: 5.6, tx: 0, ty: 0.45, tz: 0 },
+  targetOrbit: { theta: 0.62, phi: 1.05, dist: 5.6, tx: 0, ty: 0.45, tz: 0 },
+  dragging: false, lastX: 0, lastY: 0, pinchDist: 0, clock: null,
+
+  CAM_PRESETS: {
+    "lrk-wh802l": {
+      overview:     { theta: 0.60, phi: 0.96, dist: 5.5, tx: 0, ty: 0.25, tz: 0 },
+      closeup_warn: { theta: 0.02, phi: 0.56, dist: 3.1, tx: 0, ty: 0.45, tz: 0.1 },
+      closeup_keys: { theta: 0.14, phi: 0.58, dist: 3.0, tx: 0.18, ty: 0.40, tz: 0.35 },
+      closeup_lcd:  { theta: 0.0,  phi: 0.52, dist: 2.9, tx: 0, ty: 0.46, tz: -0.22 },
+      closeup_scan: { theta: 0.85, phi: 1.12, dist: 4.5, tx: 0, ty: 0.15, tz: 0 },
+      closeup_hand: { theta: 0.52, phi: 0.92, dist: 4.0, tx: 0.1, ty: 0.55, tz: 0.1 },
+      top_points:   { theta: 0.45, phi: 0.62, dist: 6.2, tx: 0, ty: 0.1, tz: 0 }
+    },
+    "syd-2801f": {
+      overview:      { theta: 0.55, phi: 1.12, dist: 6.2, tx: 0, ty: 1.15, tz: 0 },
+      closeup_level: { theta: 0.22, phi: 0.82, dist: 3.4, tx: 0, ty: 0.55, tz: 0.72 },
+      closeup_panel: { theta: 0.05, phi: 1.32, dist: 3.6, tx: 0, ty: 0.32, tz: 0.85 },
+      macro_needle:  { theta: 0.42, phi: 1.26, dist: 2.55, tx: 0, ty: 1.18, tz: 0.12 },
+      closeup_bath:  { theta: 0.58, phi: 0.95, dist: 3.4, tx: 0, ty: 1.05, tz: 0.1 }
+    },
+    "bm-x5": {
+      overview:      { theta: 0.48, phi: 1.15, dist: 6.4, tx: 0, ty: 1.25, tz: 0 },
+      closeup_panel: { theta: 0.08, phi: 1.32, dist: 3.5, tx: -0.1, ty: 1.72, tz: 0.2 },
+      side_swing:    { theta: 0.22, phi: 1.28, dist: 5.8, tx: 0, ty: 1.1, tz: 0 },
+      macro_ruler:   { theta: 0.28, phi: 1.22, dist: 2.8, tx: 0, ty: 0.35, tz: 0.25 },
+      macro_spray:   { theta: 0.42, phi: 1.16, dist: 3.2, tx: 0.1, ty: 0.42, tz: 0.25 }
+    },
+    "syd-2806f": {
+      overview:       { theta: 0.55, phi: 1.10, dist: 5.8, tx: 0, ty: 1.1, tz: 0 },
+      closeup_beaker: { theta: 0.30, phi: 1.22, dist: 3.4, tx: 0, ty: 1.45, tz: 0 },
+      closeup_panel:  { theta: 0.05, phi: 1.28, dist: 3.3, tx: 0, ty: 0.36, tz: 0.7 },
+      closeup_stir:   { theta: 0.35, phi: 1.12, dist: 3.0, tx: 0, ty: 1.05, tz: 0 },
+      macro_drop:     { theta: 0.15, phi: 1.34, dist: 2.55, tx: 0, ty: 1.42, tz: 0 }
+    }
+  },
+
+  setCamera(presetName) {
+    const map = this.CAM_PRESETS[State.inst] || {};
+    const p = map[presetName] || map.overview;
+    if (p) Object.assign(this.targetOrbit, p);
+  },
+
+  makeSoftboxEnv(renderer) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x162235);
+    const addPanel = (w, h, pos, rot, color) => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+      );
+      m.position.set(...pos); m.rotation.set(...rot); envScene.add(m);
+    };
+    addPanel(14, 14, [0, 9, 0], [Math.PI / 2, 0, 0], 0xffffff);
+    addPanel(10, 8, [8, 4, 6], [0, -Math.PI / 3, 0], 0xdbeafe);
+    addPanel(10, 8, [-8, 3, 4], [0, Math.PI / 3, 0], 0xfef3c7);
+    addPanel(10, 6, [0, 3, -9], [0, 0, 0], 0x93c5fd);
+    const tex = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
+    return tex;
+  },
+
+  makeAsphaltTex() {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+    const g = c.getContext("2d");
+    g.fillStyle = "#262a30"; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 3600; i++) {
+      const x = Math.random() * 512, y = Math.random() * 512;
+      const r = 1 + Math.random() * 4.2;
+      const v = 25 + Math.floor(Math.random() * 78);
+      g.fillStyle = `rgb(${v},${v+2},${v+5})`;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+    return tex;
+  },
+
+  makeGridBaseTex() {
+    const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+    const g = c.getContext("2d");
+    g.fillStyle = "#14181e"; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = "rgba(255,255,255,0.68)"; g.lineWidth = 3;
+    for (let i = 0; i <= 256; i += 32) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+    }
+    return new THREE.CanvasTexture(c);
+  },
+
+  makeBeakerScaleTex() {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 256;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 256);
+    g.strokeStyle = "rgba(255,255,255,0.88)"; g.fillStyle = "rgba(255,255,255,0.92)";
+    g.font = "bold 20px sans-serif"; g.lineWidth = 3;
+    [200, 400, 600, 800].forEach((ml, i) => {
+      const y = 215 - i * 48;
+      g.beginPath(); g.moveTo(220, y); g.lineTo(260, y); g.stroke();
+      g.fillText(ml + "mL", 268, y + 6);
+    });
+    return new THREE.CanvasTexture(c);
+  },
+
+  makeLiveCanvas(w, h) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    return { canvas: c, ctx: c.getContext("2d"), tex };
+  },
+
+  buildLRK() {
+    const g = new THREE.Group();
+    const asphaltTex = this.makeAsphaltTex();
+
+    // 路面/标准块底板 + 50mm 剖面层
+    const slabMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.85, metalness: 0.05 });
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 4.4), slabMat);
+    slab.position.y = -0.21; slab.receiveShadow = true;
+    g.add(slab);
+
+    // 50mm 表面层红色剖面线
+    const cutLine = new THREE.Mesh(
+      new THREE.BoxGeometry(5.62, 0.025, 4.42),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    cutLine.position.y = -0.22;
+    g.add(cutLine);
+
+    // 表面水膜（明水工况）
+    const wetFilm = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.2, 4.0),
+      new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, roughness: 0.06, metalness: 0.15 })
+    );
+    wetFilm.rotation.x = -Math.PI / 2; wetFilm.position.y = 0.006;
+    g.add(wetFilm);
+
+    // 仪器主机体（米白色ABS + 底部传感器环）
+    const bodyGroup = new THREE.Group();
+    const baseRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.18, 1.24, 0.14, 48),
+      new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.45, metalness: 0.3 })
+    );
+    baseRing.position.y = 0.07; baseRing.castShadow = true;
+    bodyGroup.add(baseRing);
+
+    const chassis = new THREE.Mesh(
+      new THREE.BoxGeometry(2.15, 0.52, 1.72),
+      new THREE.MeshStandardMaterial({ color: 0xeceee9, roughness: 0.35, metalness: 0.08 })
+    );
+    chassis.position.y = 0.40; chassis.castShadow = true; chassis.receiveShadow = true;
+    bodyGroup.add(chassis);
+
+    // 左右旋钮手柄
+    const knobGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.18, 24);
+    const knobMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.3, metalness: 0.65 });
+    [-1.16, 1.16].forEach(x => {
+      const k = new THREE.Mesh(knobGeo, knobMat);
+      k.rotation.z = Math.PI / 2; k.position.set(x, 0.42, 0); k.castShadow = true;
+      bodyGroup.add(k);
+    });
+
+    // 顶部面板：深灰标题条 + 绿底实时 LCD 贴图
+    const headerBar = new THREE.Mesh(
+      new THREE.BoxGeometry(1.88, 0.02, 0.17),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+    );
+    headerBar.position.set(0, 0.665, -0.68);
+    bodyGroup.add(headerBar);
+
+    const lcdObj = this.makeLiveCanvas(384, 200);
+    this.lcdTex.lrk = lcdObj;
+    const lcdBezel = new THREE.Mesh(
+      new THREE.BoxGeometry(1.62, 0.025, 0.62),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4 })
+    );
+    lcdBezel.position.set(0, 0.665, -0.26);
+    bodyGroup.add(lcdBezel);
+
+    const lcdMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.50, 0.54),
+      new THREE.MeshBasicMaterial({ map: lcdObj.tex })
+    );
+    lcdMesh.rotation.x = -Math.PI / 2; lcdMesh.position.set(0, 0.680, -0.26);
+    bodyGroup.add(lcdMesh);
+
+    // 红色警示条
+    const warnMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, 0.015, 0.09),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
+    );
+    warnMesh.position.set(0, 0.666, 0.12);
+    bodyGroup.add(warnMesh);
+
+    // 左侧防水开关 + 电源 LED
+    const pwrBtn = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.08, 0.36),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+    );
+    pwrBtn.position.set(-0.72, 0.68, 0.46);
+    bodyGroup.add(pwrBtn);
+
+    const pwrLed = new THREE.Mesh(
+      new THREE.SphereGeometry(0.035, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, emissive: 0x000000 })
+    );
+    pwrLed.position.set(-0.72, 0.67, 0.72);
+    bodyGroup.add(pwrLed);
+
+    // 右侧 4×4 立体按键矩阵
+    const keyMeshes = {};
+    const keyLayout = [
+      ["7","8","9","↑"],["4","5","6","↓"],["1","2","3","取消"],["计算",".","0","确认"]
+    ];
+    keyLayout.forEach((row, r) => row.forEach((k, c) => {
+      const col = (k === "确认") ? 0x46788e : (["↑","↓","取消","计算"].includes(k) ? 0x8f7b52 : 0x3f6f8f);
+      const km = new THREE.Mesh(
+        new THREE.BoxGeometry(0.23, 0.035, 0.115),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 })
+      );
+      km.position.set(-0.22 + c * 0.28, 0.675, 0.27 + r * 0.145);
+      bodyGroup.add(km);
+      keyMeshes[k] = km;
+    }));
+    g.add(bodyGroup);
+
+    // 电磁场扫描波环（3 圈）
+    const waves = [];
+    for (let i = 0; i < 3; i++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.65 + i * 0.25, 0.022, 12, 48),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 })
+      );
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.03;
+      g.add(ring); waves.push(ring);
+    }
+
+    // 3D 分节手掌模型（演示撤离与误触）
+    const handGroup = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.55 });
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.52), skinMat);
+    handGroup.add(palm);
+    for (let i = 0; i < 4; i++) {
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.38, 12), skinMat);
+      f.rotation.x = Math.PI / 2; f.position.set(-0.15 + i * 0.10, 0, -0.40);
+      handGroup.add(f);
+    }
+    handGroup.position.set(1.5, 1.55, 1.4);
+    handGroup.visible = false;
+    g.add(handGroup);
+
+    // 梅花形 5 点测点标记桩
+    const pins = [];
+    const pinPos = [[0,0],[1.55,0],[-1.55,0],[0,1.35],[0,-1.35]];
+    pinPos.forEach(([px, pz]) => {
+      const pin = new THREE.Mesh(
+        new THREE.ConeGeometry(0.08, 0.22, 16),
+        new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.5 })
+      );
+      pin.rotation.x = Math.PI; pin.position.set(px, 0.14, pz); pin.visible = false;
+      g.add(pin); pins.push(pin);
+    });
+
+    this.meshes.lrk = { slabMat, wetFilm, bodyGroup, pwrBtn, pwrLed, keyMeshes, waves, handGroup, handMat: skinMat, pins };
+    return g;
+  },
+
+  buildSYD2801F() {
+    const g = new THREE.Group();
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xd4d8de, roughness: 0.24, metalness: 0.82 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.45, metalness: 0.25 });
+
+    // 底座主机 + 经典黑底白格试验台面
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.72, 2.1), darkMat);
+    base.position.y = 0.36; base.castShadow = true; base.receiveShadow = true;
+    g.add(base);
+
+    const gridDeck = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.34, 2.02),
+      new THREE.MeshStandardMaterial({ map: this.makeGridBaseTex(), roughness: 0.28, metalness: 0.1 })
+    );
+    gridDeck.rotation.x = -Math.PI / 2; gridDeck.position.y = 0.725;
+    g.add(gridDeck);
+
+    // 4 个调平地脚
+    [[-1.0,-0.85],[1.0,-0.85],[-1.0,0.85],[1.0,0.85]].forEach(([x,z]) => {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.12, 16), metalMat);
+      foot.position.set(x, -0.04, z); g.add(foot);
+    });
+
+    // 前置圆形水准泡
+    const levelRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24),
+      new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.2, metalness: 0.1 })
+    );
+    levelRing.position.set(0, 0.74, 0.80); g.add(levelRing);
+    const bubble = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    bubble.position.set(0.06, 0.77, 0.80); g.add(bubble);
+
+    // 前面板实时红色数码管贴图
+    const ledObj = this.makeLiveCanvas(256, 96);
+    this.lcdTex.pen = ledObj;
+    const ledPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.34),
+      new THREE.MeshBasicMaterial({ map: ledObj.tex })
+    );
+    ledPlane.position.set(0.45, 0.40, 1.056); g.add(ledPlane);
+
+    // 后方垂直立柱 + 红白毫米标尺 + 上方位移计
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 2.85, 0.28), metalMat);
+    pillar.position.set(0, 2.12, -0.58); pillar.castShadow = true; g.add(pillar);
+
+    const ruler = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 1.65, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
+    );
+    ruler.position.set(0, 2.1, -0.43); g.add(ruler);
+
+    const gaugeHead = new THREE.Mesh(
+      new THREE.BoxGeometry(0.54, 0.56, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.35 })
+    );
+    gaugeHead.position.set(0, 3.10, -0.34); g.add(gaugeHead);
+
+    // 悬臂 + 100g 组合标准针杆（可上下移动）
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.20, 0.92), metalMat);
+    arm.position.set(0, 2.38, -0.14); g.add(arm);
+
+    const needleGroup = new THREE.Group();
+    const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.16, 24), new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.2, metalness: 0.9 }));
+    weight.position.y = 0.72; needleGroup.add(weight);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.15, 16), metalMat);
+    rod.position.y = 0.18; needleGroup.add(rod);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.95, roughness: 0.08 }));
+    tip.rotation.x = Math.PI; tip.position.y = -0.48; needleGroup.add(tip);
+    needleGroup.position.set(0, 2.15, 0.14);
+    g.add(needleGroup);
+
+    // 透明玻璃水浴皿 + 水体 + 铜环沥青试样皿 + 表面针尖倒影亮斑
+    const bathGlass = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.76, 0.72, 0.78, 36, 1, true),
+      new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.05, side: THREE.DoubleSide })
+    );
+    bathGlass.position.set(0, 1.12, 0.14); g.add(bathGlass);
+
+    const waterVol = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.73, 0.70, 0.56, 36),
+      new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, roughness: 0.08 })
+    );
+    waterVol.position.set(0, 1.01, 0.14); g.add(waterVol);
+
+    const cupGroup = new THREE.Group();
+    const cupRim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 32), new THREE.MeshStandardMaterial({ color: 0xc8a246, roughness: 0.28, metalness: 0.82 }));
+    const asphaltTop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.29, 32), new THREE.MeshStandardMaterial({ color: 0x090b0f, roughness: 0.12, metalness: 0.15 }));
+    const reflectDot = new THREE.Mesh(new THREE.RingGeometry(0.015, 0.042, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.0 }));
+    reflectDot.rotation.x = -Math.PI / 2; reflectDot.position.y = 0.149;
+    cupGroup.add(cupRim, asphaltTop, reflectDot);
+    cupGroup.position.set(0, 0.88, 0.14);
+    g.add(cupGroup);
+
+    // 左侧鹅颈照明灯 + 暖黄光锥
+    const lampHead = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.10, 0.24, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 }));
+    lampHead.position.set(-0.92, 1.72, 0.26); lampHead.rotation.z = -0.75; g.add(lampHead);
+    const lampCone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.46, 1.15, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+    );
+    lampCone.position.set(-0.46, 1.32, 0.20); lampCone.rotation.z = -0.75; g.add(lampCone);
+
+    this.meshes.pen = { bubble, needleGroup, cupGroup, reflectDot, lampCone };
+    return g;
+  },
+
+  buildBMX5() {
+    const g = new THREE.Group();
+    const yellowMat = new THREE.MeshStandardMaterial({ color: 0xc89a35, roughness: 0.34, metalness: 0.28 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xd4d8de, roughness: 0.22, metalness: 0.85 });
+
+    // 路面测试块 + 潮湿水膜
+    const road = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.32, 3.4), new THREE.MeshStandardMaterial({ map: this.makeAsphaltTex(), roughness: 0.86 }));
+    road.position.y = -0.16; road.receiveShadow = true; g.add(road);
+
+    const wetPatch = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 1.25),
+      new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.0, roughness: 0.05, metalness: 0.18 })
+    );
+    wetPatch.rotation.x = -Math.PI / 2; wetPatch.position.set(0, 0.006, 0.22); g.add(wetPatch);
+
+    // 126mm 不锈钢红刻线标尺
+    const ruler = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.03, 0.16), metalMat);
+    ruler.position.set(0, 0.02, 0.52); g.add(ruler);
+    [-0.63, 0.63].forEach(x => {
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.045, 0.18), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      mark.position.set(x, 0.025, 0.52); g.add(mark);
+    });
+
+    // T 型底座 + 3 调平脚 + 立柱
+    const tBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.42), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 }));
+    tBase.position.set(0, 0.12, -0.62); tBase.castShadow = true; g.add(tBase);
+
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.35, 24), metalMat);
+    col.position.set(0, 1.32, -0.62); col.castShadow = true; g.add(col);
+
+    // 芥末黄智能主机面板箱 + 实时蓝底 LCD
+    const headBox = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.08, 0.34), yellowMat);
+    headBox.position.set(0, 1.85, -0.35); headBox.castShadow = true; g.add(headBox);
+
+    const bmxLcd = this.makeLiveCanvas(320, 160);
+    this.lcdTex.bmx = bmxLcd;
+    const lcdFace = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.52), new THREE.MeshBasicMaterial({ map: bmxLcd.tex }));
+    lcdFace.position.set(-0.38, 1.94, -0.175); g.add(lcdFace);
+
+    // 旋转摆臂与底部橡胶滑块（pivot 位于立柱转轴）
+    const pivot = new THREE.Group();
+    pivot.position.set(0, 1.85, 0.16);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 24), metalMat);
+    hub.rotation.x = Math.PI / 2; pivot.add(hub);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1.72, 16), metalMat);
+    arm.position.y = -0.86; arm.castShadow = true; pivot.add(arm);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.20), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 }));
+    shoe.position.y = -1.78; shoe.castShadow = true; pivot.add(shoe);
+    pivot.rotation.z = 1.48;
+    g.add(pivot);
+
+    // 喷雾水滴粒子
+    const sprayCount = 90;
+    const sprayPos = new Float32Array(sprayCount * 3);
+    for (let i = 0; i < sprayCount; i++) {
+      sprayPos[i*3] = (Math.random() - 0.5) * 1.4;
+      sprayPos[i*3+1] = 0.08 + Math.random() * 0.75;
+      sprayPos[i*3+2] = 0.22 + (Math.random() - 0.5) * 0.6;
+    }
+    const sprayGeo = new THREE.BufferGeometry();
+    sprayGeo.setAttribute("position", new THREE.BufferAttribute(sprayPos, 3));
+    const sprayPts = new THREE.Points(sprayGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.055, transparent: true, opacity: 0.0 }));
+    g.add(sprayPts);
+
+    this.meshes.bmx = { pivot, wetPatch, sprayPts };
+    return g;
+  },
+
+  makeSagGeometry(sagProgress) {
+    // 使用 LatheGeometry 动态构建黑色沥青水滴状拉丝曲面
+    const H = 0.14 + sagProgress * 0.86; // 最大伸展至 25.4mm 底板
+    const pts = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14;
+      const y = -t * H;
+      const neck = 0.155 * (1 - 0.52 * Math.sin(t * Math.PI) * sagProgress);
+      const bulb = t > 0.72 ? Math.sin(((t - 0.72) / 0.28) * Math.PI) * 0.055 : 0;
+      const r = Math.max(0.02, neck * (1 - 0.35 * t) + bulb);
+      pts.push(new THREE.Vector2(r, y));
+    }
+    pts.push(new THREE.Vector2(0.001, -H - 0.02));
+    return new THREE.LatheGeometry(pts, 24);
+  },
+
+  buildSYD2806F() {
+    const g = new THREE.Group();
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xd4d8de, roughness: 0.2, metalness: 0.88 });
+
+    // 底座主机 + 加热陶瓷盘 + 实时数显
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.76, 2.05), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.35 }));
+    base.position.y = 0.38; base.castShadow = true; g.add(base);
+
+    const hotplate = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.92, 0.96, 0.08, 36),
+      new THREE.MeshStandardMaterial({ color: 0x27272a, emissive: 0x000000, roughness: 0.4 })
+    );
+    hotplate.position.y = 0.79; g.add(hotplate);
+
+    const spLcd = this.makeLiveCanvas(256, 110);
+    this.lcdTex.sp = spLcd;
+    const lcdFace = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.44), new THREE.MeshBasicMaterial({ map: spLcd.tex }));
+    lcdFace.position.set(0, 0.40, 1.032); g.add(lcdFace);
+
+    // 高硼硅耐热玻璃烧杯 + 白色刻度线 + 液体介质
+    const beaker = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.84, 0.82, 1.95, 40, 1, true),
+      new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.24, roughness: 0.04, side: THREE.DoubleSide })
+    );
+    beaker.position.y = 1.82; g.add(beaker);
+
+    const scaleOverlay = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 0.83, 1.65, 36, 1, true),
+      new THREE.MeshBasicMaterial({ map: this.makeBeakerScaleTex(), transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    );
+    scaleOverlay.position.y = 1.75; g.add(scaleOverlay);
+
+    const fluidMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, roughness: 0.06 });
+    const fluid = new THREE.Mesh(new THREE.CylinderGeometry(0.80, 0.79, 1.56, 36), fluidMat);
+    fluid.position.y = 1.62; g.add(fluid);
+
+    // 双层不锈钢试样架（上试样环板 & 下 25.4mm 承板）
+    const topPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.04, 32), metalMat);
+    topPlate.position.y = 2.02; g.add(topPlate);
+    const botPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.04, 32), metalMat);
+    botPlate.position.y = 1.12; g.add(botPlate);
+    [-0.56, 0.56].forEach(x => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.45, 12), metalMat);
+      post.position.set(x, 1.84, 0); g.add(post);
+    });
+
+    // 双黄铜试样环 + 动态沥青拉丝 + 3.5g 镀铬钢球
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.22, metalness: 0.88 });
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x0b0d11, roughness: 0.14, metalness: 0.12 });
+    const ballMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.08, metalness: 0.96 });
+
+    const makeBallSet = (x) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.032, 12, 24), brassMat);
+      ring.rotation.x = Math.PI / 2; ring.position.set(x, 2.04, 0); g.add(ring);
+      const sag = new THREE.Mesh(this.makeSagGeometry(0), asphaltMat);
+      sag.position.set(x, 2.04, 0); g.add(sag);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 24), ballMat);
+      ball.position.set(x, 2.13, 0); ball.visible = false; g.add(ball);
+      return { sag, ball, lastP: -1 };
+    };
+    const leftBall = makeBallSet(-0.28);
+    const rightBall = makeBallSet(0.28);
+
+    // 底部白色 PTFE 磁力搅拌子
+    const stirBar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.44, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }));
+    stirBar.rotation.z = Math.PI / 2; stirBar.position.y = 0.90; g.add(stirBar);
+
+    // 加热微气泡粒子
+    const bCount = 65;
+    const bPos = new Float32Array(bCount * 3);
+    for (let i = 0; i < bCount; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.random() * 0.68;
+      bPos[i*3] = Math.cos(a) * r; bPos[i*3+1] = 0.95 + Math.random() * 1.35; bPos[i*3+2] = Math.sin(a) * r;
+    }
+    const bGeo = new THREE.BufferGeometry();
+    bGeo.setAttribute("position", new THREE.BufferAttribute(bPos, 3));
+    const bubbles = new THREE.Points(bGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.045, transparent: true, opacity: 0.0 }));
+    g.add(bubbles);
+
+    this.meshes.sp = { hotplate, fluidMat, leftBall, rightBall, stirBar, bubbles };
+    return g;
+  },
+
+  updateLiveDisplays() {
+    if (!this.ready) return;
+    // 1. LRK 3D LCD
+    const l = this.lcdTex.lrk;
+    if (l) {
+      const s = State.lrk;
+      l.ctx.fillStyle = s.power ? "#a7b98f" : "#6f7d62";
+      l.ctx.fillRect(0, 0, 384, 200);
+      l.ctx.fillStyle = "#1b2814";
+      l.ctx.font = "bold 20px monospace";
+      if (!s.power) {
+        l.ctx.fillText("POWER OFF", 125, 108);
+      } else {
+        l.ctx.fillText("LRK-WH802L  BAT:94%", 14, 30);
+        l.ctx.fillRect(14, 38, 356, 2);
+        l.ctx.font = "bold 22px monospace";
+        if (s.screen === "fault") {
+          l.ctx.fillStyle = "#991b1b";
+          l.ctx.fillText("!! TOUCH FAULT !!", 72, 96);
+          l.ctx.fillText("DATA INVALID", 104, 134);
+        } else if (s.scanning) {
+          l.ctx.fillText(`SCANNING... ${s.scanPct}%`, 72, 98);
+          l.ctx.strokeRect(34, 124, 316, 22);
+          l.ctx.fillRect(36, 126, 3.12 * s.scanPct, 18);
+        } else if (s.screen === "params") {
+          l.ctx.fillText(`MAX_D: ${s.params.maxDensity.toFixed(3)}`, 22, 78);
+          l.ctx.fillText(`THICK: ${s.params.thickness} mm`, 22, 114);
+          l.ctx.fillText(`AGG  : ${s.params.aggSize.toFixed(1)} mm`, 22, 150);
+        } else if (s.screen === "measure" && s.points.length) {
+          const pt = s.points[s.points.length - 1];
+          l.ctx.fillText(`PT ${pt.idx}/5: ${pt.density.toFixed(3)} g/cm3`, 20, 92);
+          l.ctx.fillText(`COMP : ${pt.comp.toFixed(1)} %`, 20, 134);
+        } else if (s.screen === "stats" && s.points.length) {
+          const avg = s.points.reduce((a,b)=>a+b.density,0)/s.points.length;
+          l.ctx.fillText(`AVG D: ${avg.toFixed(3)} g/cm3`, 20, 92);
+          l.ctx.fillText(`AVG K: ${((avg/s.params.maxDensity)*100).toFixed(1)} %`, 20, 134);
+        } else {
+          l.ctx.fillText("READY / MENU", 22, 92);
+          l.ctx.fillText(`OFFSET: ${s.params.offset>=0?"+":""}${s.params.offset.toFixed(3)}`, 22, 134);
+        }
+      }
+      l.tex.needsUpdate = true;
+    }
+
+    // 2. SYD-2801F Red LED
+    const p = this.lcdTex.pen;
+    if (p) {
+      const s = State.pen;
+      p.ctx.fillStyle = "#09090b"; p.ctx.fillRect(0, 0, 256, 96);
+      p.ctx.fillStyle = s.power ? "#ef4444" : "#3f1d1d";
+      p.ctx.font = "bold 52px monospace";
+      p.ctx.fillText(s.power ? s.timerVal.toFixed(1) + "s" : "----", 44, 66);
+      p.tex.needsUpdate = true;
+    }
+
+    // 3. BM-X5 Blue LCD
+    const b = this.lcdTex.bmx;
+    if (b) {
+      const s = State.bmx;
+      b.ctx.fillStyle = s.power ? "#172554" : "#1e293b";
+      b.ctx.fillRect(0, 0, 320, 160);
+      b.ctx.fillStyle = "#bae6fd";
+      b.ctx.font = "bold 22px monospace";
+      if (!s.power) b.ctx.fillText("STANDBY", 104, 88);
+      else {
+        b.ctx.fillText(`TEMP: ${s.temp} C`, 18, 42);
+        b.ctx.fillText(`COUNT: ${s.swings.length} / 5`, 18, 84);
+        const last = s.swings.length ? s.swings[s.swings.length - 1] : "--";
+        b.ctx.fillText(`BPN : ${last}`, 18, 126);
+      }
+      b.tex.needsUpdate = true;
+    }
+
+    // 4. SYD-2806F Temp LCD
+    const sp = this.lcdTex.sp;
+    if (sp) {
+      const s = State.sp;
+      sp.ctx.fillStyle = "#09090b"; sp.ctx.fillRect(0, 0, 256, 110);
+      sp.ctx.fillStyle = s.power ? "#4ade80" : "#14532d";
+      sp.ctx.font = "bold 34px monospace";
+      sp.ctx.fillText(s.power ? s.temp.toFixed(1) + " C" : "--.- C", 16, 48);
+      sp.ctx.fillStyle = "#fbbf24"; sp.ctx.font = "bold 22px monospace";
+      sp.ctx.fillText(s.power ? `RATE: ${s.rate.toFixed(1)} C/m` : "RATE: 0.0", 16, 88);
+      sp.tex.needsUpdate = true;
+    }
+  },
+
+  init() {
+    if (this.ready || !window.THREE) return;
+    const canvas = document.getElementById("three-canvas");
+    const wrap = document.getElementById("stage-wrap");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer = renderer;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x131d2e);
+    scene.environment = this.makeSoftboxEnv(renderer);
+    this.scene = scene;
+
+    const camera = new THREE.PerspectiveCamera(40, wrap.clientWidth / wrap.clientHeight, 0.1, 60);
+    this.camera = camera;
+
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.65);
+    scene.add(hemi);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(4.5, 8.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
+    rimLight.position.set(-5.0, 4.0, -4.5);
+    scene.add(rimLight);
+
+    // 摄影棚地面
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(12, 48),
+      new THREE.MeshStandardMaterial({ color: 0x1b2638, roughness: 0.82, metalness: 0.08 })
+    );
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.42; floor.receiveShadow = true;
+    scene.add(floor);
+
+    this.groups["lrk-wh802l"] = this.buildLRK();
+    this.groups["syd-2801f"] = this.buildSYD2801F();
+    this.groups["bm-x5"] = this.buildBMX5();
+    this.groups["syd-2806f"] = this.buildSYD2806F();
+    Object.values(this.groups).forEach(gr => scene.add(gr));
+
+    this.ready = true;
+    this.clock = new THREE.Clock();
+    this.switchInstrument(State.inst);
+    document.getElementById("stage-loading").classList.add("hidden");
+
+    // 交互旋转与双指缩放
+    wrap.addEventListener("pointerdown", (e) => {
+      this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { this.dragging = false; });
+    wrap.addEventListener("pointermove", (e) => {
+      if (!this.dragging) return;
+      const dx = e.clientX - this.lastX, dy = e.clientY - this.lastY;
+      this.lastX = e.clientX; this.lastY = e.clientY;
+      this.targetOrbit.theta -= dx * 0.008;
+      this.targetOrbit.phi = Math.max(0.28, Math.min(1.48, this.targetOrbit.phi - dy * 0.007));
+    });
+    wrap.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      this.targetOrbit.dist = Math.max(2.1, Math.min(9.5, this.targetOrbit.dist + e.deltaY * 0.004));
+    }, { passive: false });
+    wrap.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        this.dragging = false;
+        this.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    wrap.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        this.targetOrbit.dist = Math.max(2.1, Math.min(9.5, this.targetOrbit.dist - (d - this.pinchDist) * 0.012));
+        this.pinchDist = d;
+      }
+    }, { passive: true });
+
+    const onResize = () => {
+      if (!this.ready) return;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (w > 0 && h > 0) {
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h, false);
+      }
+    };
+    window.addEventListener("resize", onResize);
+    this._onResize = onResize;
+
+    const animate = () => {
+      requestAnimationFrame(animate);
+      const t = this.clock.getElapsedTime();
+
+      // 平滑相机插值
+      const k = 0.09;
+      ["theta","phi","dist","tx","ty","tz"].forEach(prop => {
+        this.orbit[prop] += (this.targetOrbit[prop] - this.orbit[prop]) * k;
+      });
+      const { theta, phi, dist, tx, ty, tz } = this.orbit;
+      camera.position.set(
+        tx + dist * Math.sin(phi) * Math.sin(theta),
+        ty + dist * Math.cos(phi),
+        tz + dist * Math.sin(phi) * Math.cos(theta)
+      );
+      camera.lookAt(tx, ty, tz);
+
+      // 动态驱动当前仪器 3D 机械/物理效果
+      if (State.inst === "lrk-wh802l") {
+        const m = this.meshes.lrk, s = State.lrk;
+        m.pwrLed.material.color.setHex(s.power ? 0x22c55e : 0x64748b);
+        m.pwrLed.material.emissive.setHex(s.power ? 0x22c55e : 0x000000);
+        m.slabMat.color.setHex(s.surface === "std_block" ? 0x94a3b8 : (s.surface === "road_loose" ? 0x57534e : 0xffffff));
+        m.wetFilm.material.opacity = s.surface === "road_wet" ? 0.55 : 0.0;
+        m.waves.forEach((w, i) => {
+          if (s.scanning) {
+            const phase = ((t * 1.4 + i * 0.33) % 1);
+            w.scale.setScalar(0.55 + phase * 1.35);
+            w.position.y = 0.04 - phase * 0.20;
+            w.material.color.setHex(0x38bdf8);
+            w.material.opacity = (1 - phase) * 0.78;
+          } else if (s.screen === "fault") {
+            w.scale.setScalar(1.05 + Math.sin(t * 14) * 0.08);
+            w.material.color.setHex(0xef4444);
+            w.material.opacity = 0.65;
+          } else {
+            w.material.opacity = 0;
+          }
+        });
+        m.handGroup.visible = s.handTouch || s.scanning;
+        if (s.handTouch) {
+          m.handGroup.position.lerp(new THREE.Vector3(0.25, 0.80, 0.25), 0.16);
+          m.handMat.color.setHex(0xef4444);
+        } else if (s.scanning) {
+          m.handGroup.position.lerp(new THREE.Vector3(1.85, 1.45, 1.55), 0.08);
+          m.handMat.color.setHex(0xf1c29b);
+        }
+        m.pins.forEach((pin, idx) => { pin.visible = idx < s.points.length; });
+      } else if (State.inst === "syd-2801f") {
+        const m = this.meshes.pen, s = State.pen;
+        m.bubble.position.x += ((s.leveled ? 0.0 : 0.065) - m.bubble.position.x) * 0.12;
+        const targetY = !s.aligned ? 2.15 : (1.51 - (s.penVal / 100) * 0.28);
+        m.needleGroup.position.y += (targetY - m.needleGroup.position.y) * 0.15;
+        m.lampCone.material.opacity = s.lamp ? 0.18 : 0.0;
+        m.reflectDot.material.opacity = (s.lamp && s.aligned) ? 0.92 : (s.lamp ? 0.35 : 0.0);
+        const shiftX = (s.points.length % 3 - 1) * 0.10;
+        m.cupGroup.position.x += (shiftX - m.cupGroup.position.x) * 0.12;
+      } else if (State.inst === "bm-x5") {
+        const m = this.meshes.bmx, s = State.bmx;
+        m.pivot.rotation.z += (s.swingAngle - m.pivot.rotation.z) * 0.14;
+        m.wetPatch.material.opacity = s.wet ? 0.45 : 0.0;
+        if (s.sprayPulse > 0) {
+          s.sprayPulse = Math.max(0, s.sprayPulse - 0.025);
+          m.sprayPts.material.opacity = s.sprayPulse;
+          const pos = m.sprayPts.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            let y = pos.getY(i) - 0.025;
+            if (y < 0.02) y = 0.78;
+            pos.setY(i, y);
+          }
+          pos.needsUpdate = true;
+        } else {
+          m.sprayPts.material.opacity = 0;
+        }
+      } else if (State.inst === "syd-2806f") {
+        const m = this.meshes.sp, s = State.sp;
+        m.hotplate.material.emissive.setHex(s.heating ? 0xc2410c : 0x000000);
+        m.fluidMat.color.setHex(s.medium === "glycerin" ? 0xf59e0b : 0x38bdf8);
+        if (s.stir) m.stirBar.rotation.y += 0.24;
+        m.leftBall.ball.visible = s.soaked || s.heating || s.t1 !== null;
+        m.rightBall.ball.visible = s.soaked || s.heating || s.t2 !== null;
+
+        const targets = { "70#": [47.4, 47.9], "sbs": [68.3, 68.8], "high": [87.6, 88.4] }[s.sample];
+        const pL = Math.max(0, Math.min(1, (s.temp - (targets[0] - 18)) / 18));
+        const pR = Math.max(0, Math.min(1, (s.temp - (targets[1] - 18)) / 18));
+        [[m.leftBall, pL], [m.rightBall, pR]].forEach(([obj, p]) => {
+          const q = Math.round(p * 28) / 28;
+          if (q !== obj.lastP) {
+            obj.lastP = q;
+            obj.sag.geometry.dispose();
+            obj.sag.geometry = this.makeSagGeometry(q);
+            obj.ball.position.y = 2.13 - q * 0.90;
+          }
+        });
+
+        if (s.heating) {
+          m.bubbles.material.opacity = 0.65;
+          const pos = m.bubbles.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            let y = pos.getY(i) + 0.018;
+            if (y > 2.32) y = 0.92;
+            pos.setY(i, y);
+          }
+          pos.needsUpdate = true;
+        } else {
+          m.bubbles.material.opacity = 0;
+        }
+      }
+
+      renderer.render(scene, camera);
+    };
+    animate();
+  },
+
+  switchInstrument(inst) {
+    if (!this.ready) return;
+    Object.entries(this.groups).forEach(([k, grp]) => { grp.visible = (k === inst); });
+    this.setCamera("overview");
+    this.updateLiveDisplays();
+  }
+};
+
+window.__initRoadLab3D = () => Stage3D.init();
+
+/* ==================== 四台仪器操作逻辑 ==================== */
+const Actions = {
+  // --- LRK-WH802L ---
+  lrkPower(force) {
+    const s = State.lrk;
+    s.power = typeof force === "boolean" ? force : !s.power;
+    AudioEngine.beep(s.power ? 1046 : 440, 0.09);
+    if (!s.power) { clearInterval(s.scanTimer); s.scanning = false; s.handTouch = false; s.screen = "off"; }
+    else { s.screen = "menu"; s.menuIdx = 0; s.editing = false; s.inputBuf = ""; }
+    UI.renderHardware(); Stage3D.updateLiveDisplays();
+  },
+  lrkTouchFault() {
+    const s = State.lrk;
+    if (!s.scanning) { AudioEngine.beep(320, 0.08); return; }
+    clearInterval(s.scanTimer);
+    s.scanning = false; s.handTouch = true; s.touchFaultCount += 1; s.screen = "fault";
+    AudioEngine.beep(240, 0.32, 0.22);
+    Stage3D.setCamera("closeup_hand");
+    UI.setCallout("⚠ 警告：扫描中触碰仪器，电磁场受扰数据作废！");
+    UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+  },
+  lrkStartScan(mode, onDone) {
+    const s = State.lrk;
+    if (s.scanning) return;
+    s.scanning = true; s.handTouch = false; s.scanPct = 0;
+    AudioEngine.beep(980, 0.08);
+    Stage3D.setCamera("closeup_scan");
+    UI.setCallout("电磁场扫描中（3秒）… 请保持双手完全离开仪器！");
+    UI.renderHardware(); Stage3D.updateLiveDisplays();
+
+    let elapsed = 0;
+    s.scanTimer = setInterval(() => {
+      elapsed += 120;
+      s.scanPct = Math.min(100, Math.round((elapsed / 3000) * 100));
+      UI.renderHardware(); Stage3D.updateLiveDisplays();
+      if (elapsed >= 3000) {
+        clearInterval(s.scanTimer);
+        s.scanning = false;
+        AudioEngine.beep(1320, 0.13);
+        if (mode === "std") {
+          const d = s.surface === "std_block" ? 2.351 : 2.192;
+          s.stdResult = { val: d, pass: Math.abs(d - 2.350) <= 0.015 };
+          if (s.stdResult.pass) s.flags.stdDone = true;
+        } else {
+          let base = 2.355;
+          if (s.surface === "road_wet") base = 2.462;
+          else if (s.surface === "road_loose") base = 2.248;
+          else if (s.surface === "std_block") base = 2.350;
+          const jitter = ((s.points.length * 7) % 11 - 5) * 0.002;
+          const density = +(base + s.params.offset + jitter).toFixed(3);
+          const comp = +((density / s.params.maxDensity) * 100).toFixed(1);
+          const voids = +(100 - comp).toFixed(1);
+          if (s.points.length >= 5) s.points = [];
+          s.points.push({ idx: s.points.length + 1, density, comp, voids });
+          if (s.points.length >= 3) s.flags.pts3Done = true;
+        }
+        UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+        if (onDone) onDone();
+      }
+    }, 120);
+  },
+  lrkKey(k) {
+    const s = State.lrk;
+    if (!s.power) return;
+    AudioEngine.beep(k === "确认" ? 1120 : k === "取消" ? 560 : 820, 0.045);
+    if (Stage3D.ready && Stage3D.meshes.lrk.keyMeshes[k]) {
+      const km = Stage3D.meshes.lrk.keyMeshes[k];
+      km.position.y = 0.658; setTimeout(() => km.position.y = 0.675, 130);
+    }
+    if (s.scanning) { this.lrkTouchFault(); return; }
+    if (s.screen === "fault") {
+      if (k === "确认" || k === "取消") { s.handTouch = false; s.screen = "measure"; }
+      UI.renderHardware(); Stage3D.updateLiveDisplays(); return;
+    }
+    if (k === "计算") {
+      s.screen = "stats";
+      if (s.points.length >= 3) s.flags.statsDone = true;
+      UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays(); return;
+    }
+    if (s.screen === "menu") {
+      if (k === "↑") s.menuIdx = (s.menuIdx + 3) % 4;
+      else if (k === "↓") s.menuIdx = (s.menuIdx + 1) % 4;
+      else if (k === "确认") { s.screen = ["measure","params","std","calib"][s.menuIdx]; s.editing = false; s.inputBuf = ""; }
+    } else if (s.screen === "std") {
+      if (k === "确认") this.lrkStartScan("std");
+      else if (k === "取消") s.screen = "menu";
+    } else if (s.screen === "measure") {
+      if (k === "确认") this.lrkStartScan("measure");
+      else if (k === "取消") s.screen = "menu";
+    } else if (s.screen === "stats") {
+      if (k === "确认" || k === "取消") s.screen = "menu";
+    } else if (s.screen === "params") {
+      if (/^[0-9.]$/.test(k)) {
+        if (!s.editing) { s.editing = true; s.inputBuf = ""; }
+        if (k === "." && s.inputBuf.includes(".")) return;
+        if (s.inputBuf.length < 6) s.inputBuf += k;
+      } else if (k === "↑" && !s.editing) s.paramIdx = (s.paramIdx + 2) % 3;
+      else if (k === "↓" && !s.editing) s.paramIdx = (s.paramIdx + 1) % 3;
+      else if (k === "取消") { if (s.editing) { s.editing = false; s.inputBuf = ""; } else s.screen = "menu"; }
+      else if (k === "确认") {
+        if (s.editing && s.inputBuf) {
+          const v = parseFloat(s.inputBuf);
+          if (!isNaN(v) && v > 0) {
+            if (s.paramIdx === 0) { s.params.maxDensity = +v.toFixed(3); if (Math.abs(s.params.maxDensity - 2.512) < 0.001) s.flags.maxDSet = true; }
+            else if (s.paramIdx === 1) { s.params.thickness = Math.round(v); if (s.params.thickness === 40) s.flags.thickSet = true; }
+            else if (s.paramIdx === 2) s.params.aggSize = +v.toFixed(1);
+          }
+          s.editing = false; s.inputBuf = "";
+        } else { s.editing = true; s.inputBuf = ""; }
+      }
+    } else if (s.screen === "calib") {
+      if (/^[0-9.]$/.test(k)) {
+        if (k === "." && s.inputBuf.includes(".")) return;
+        if (s.inputBuf.length < 6) s.inputBuf += k;
+      } else if (k === "取消") { if (s.inputBuf) s.inputBuf = ""; else s.screen = "menu"; }
+      else if (k === "确认" && s.inputBuf) {
+        const c = parseFloat(s.inputBuf);
+        if (!isNaN(c) && c > 1.5 && c < 3.0) s.params.offset = +(c - 2.345).toFixed(3);
+        s.inputBuf = "";
+      }
+    }
+    UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+  },
+
+  // --- SYD-2801F ---
+  penLevel() {
+    const s = State.pen; s.leveled = true; s.flags.leveled = true;
+    AudioEngine.beep(920, 0.08); s.msg = "底座水准泡已居中调平。";
+    Stage3D.setCamera("closeup_level");
+    UI.renderHardware(); UI.renderExam();
+  },
+  penPower(force) {
+    const s = State.pen; s.power = typeof force === "boolean" ? force : !s.power;
+    AudioEngine.beep(s.power ? 1046 : 440, 0.09);
+    if (!s.power) { s.lamp = false; s.aligned = false; s.zeroed = false; }
+    s.msg = s.power ? "电源已开启，定时 5.0 秒就绪。" : "电源已关闭。";
+    UI.renderHardware(); Stage3D.updateLiveDisplays();
+  },
+  penLamp(force) {
+    const s = State.pen; if (!s.power) return;
+    s.lamp = typeof force === "boolean" ? force : !s.lamp;
+    AudioEngine.beep(840, 0.06);
+    s.msg = s.lamp ? "鹅颈照明灯已点亮，方便观察针尖倒影。" : "照明灯已关闭。";
+    UI.renderHardware();
+  },
+  penTime() {
+    const s = State.pen; if (!s.power || s.running) return;
+    s.timeSec = s.timeSec === 5.0 ? 60.0 : 5.0; s.timerVal = s.timeSec;
+    AudioEngine.beep(880, 0.06); s.msg = `定时切换为 ${s.timeSec.toFixed(1)} 秒。`;
+    UI.renderHardware(); Stage3D.updateLiveDisplays();
+  },
+  penAlign() {
+    const s = State.pen; if (!s.power || s.running) return;
+    s.aligned = true; s.zeroed = false; AudioEngine.beep(960, 0.06);
+    Stage3D.setCamera("macro_needle");
+    s.msg = "针尖已缓降至与沥青表面倒影刚好相切，请按【清零】。";
+    UI.renderHardware();
+  },
+  penZero() {
+    const s = State.pen; if (!s.power || s.running) return;
+    s.penVal = 0.0; s.zeroed = true; if (s.aligned) s.flags.alignedZero = true;
+    AudioEngine.beep(1100, 0.07); s.msg = "数显位移已清零 (0.0)，按【启动】释放标准针。";
+    UI.renderHardware(); UI.renderExam();
+  },
+  penClean() {
+    const s = State.pen; s.aligned = false; s.zeroed = false; s.penVal = 0.0; s.flags.cleaned = true;
+    AudioEngine.beep(760, 0.06); s.msg = "已擦净标准针并移动至新测点（间距≥10mm），请重新对针清零。";
+    UI.renderHardware(); UI.renderExam();
+  },
+  penStart(onDone) {
+    const s = State.pen; if (!s.power || s.running) return;
+    if (!s.aligned || !s.zeroed) { AudioEngine.beep(260, 0.24); s.msg = "⚠ 请先【对针】并【清零】后再按启动！"; UI.renderHardware(); return; }
+    s.running = true; AudioEngine.beep(1000, 0.08);
+    Stage3D.setCamera("macro_needle");
+    const baseMap = { "70#": 68.5, "sbs": 56.2, "90#": 89.4 };
+    let target = baseMap[s.sample] + (((s.points.length * 13) % 7) - 3) * 0.4;
+    if (!s.leveled) target -= 4.5;
+    target = +target.toFixed(1);
+    let step = 0;
+    const iv = setInterval(() => {
+      step++; const p = step / 18;
+      s.timerVal = +(s.timeSec * (1 - p)).toFixed(1);
+      s.penVal = +(target * Math.pow(p, 0.65)).toFixed(1);
+      s.msg = `电磁释放贯入中… 剩余 ${s.timerVal.toFixed(1)}s`;
+      UI.renderHardware(); Stage3D.updateLiveDisplays();
+      if (step >= 18) {
+        clearInterval(iv); s.running = false; s.timerVal = s.timeSec; s.penVal = target;
+        if (s.points.length >= 3) s.points = [];
+        s.points.push(target); s.flags.pt1 = true; if (s.points.length >= 3) s.flags.pt3 = true;
+        AudioEngine.beep(1320, 0.13);
+        if (s.points.length === 3) {
+          const avg = Math.round(s.points.reduce((a,b)=>a+b,0)/3);
+          const diff = +(Math.max(...s.points)-Math.min(...s.points)).toFixed(1);
+          s.msg = `3点 [${s.points.join(", ")}] | 均值 ${avg} | 极差 ${diff} (${diff<=4?"合格":"超差"})`;
+        } else s.msg = `第 ${s.points.length} 点完成：${target} (0.1mm)`;
+        UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+        if (onDone) onDone();
+      }
+    }, s.timeSec * 1000 / 18);
+  },
+
+  // --- BM-X5 ---
+  bmxPrep(kind) {
+    const s = State.bmx;
+    if (kind === "level") s.leveled = !s.leveled;
+    else if (kind === "126") { s.len126 = !s.len126; Stage3D.setCamera("macro_ruler"); s.swingAngle = 0.28; setTimeout(()=>s.swingAngle=-0.28, 360); setTimeout(()=>s.swingAngle=1.48, 760); }
+    else if (kind === "wet") { s.wet = true; s.sprayPulse = 1.0; Stage3D.setCamera("macro_spray"); }
+    else if (kind === "power") s.power = !s.power;
+    if (s.leveled && s.len126 && s.wet) s.flags.prep = true;
+    AudioEngine.beep(900, 0.06);
+    UI.renderSimEnv(); UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+  },
+  bmxKey(k) {
+    const s = State.bmx;
+    AudioEngine.beep(k === "启动" ? 1120 : 820, 0.05);
+    if (!s.power) { if (k === "启动" || k === "确认") { s.power = true; s.mode = "main"; } UI.renderHardware(); Stage3D.updateLiveDisplays(); return; }
+    if (k === "清除") { s.inputBuf = ""; s.swings = []; s.tip = "当前测点已清除"; }
+    else if (k === "返回") { s.mode = "main"; s.inputBuf = ""; }
+    else if (k === "标定") { s.mode = "calib"; s.tip = "空摆校零：请按绿色【启动】"; Stage3D.setCamera("side_swing"); }
+    else if (k === "设置") { s.mode = "temp"; s.inputBuf = ""; Stage3D.setCamera("closeup_panel"); }
+    else if (k === "查询") { s.mode = "query"; if (s.swings.length >= 5) s.flags.query = true; }
+    else if (s.mode === "temp") {
+      if (/^[0-9.]$/.test(k) && s.inputBuf.length < 4) s.inputBuf += k;
+      else if (k === "确认" && s.inputBuf) {
+        const v = parseFloat(s.inputBuf);
+        if (!isNaN(v) && v >= 0 && v <= 60) { s.temp = v; if (Math.round(v) === 25) s.flags.temp25 = true; s.mode = "main"; s.inputBuf = ""; }
+      }
+    } else if (k === "启动") {
+      Stage3D.setCamera("side_swing");
+      s.swingAngle = -1.25;
+      setTimeout(() => { s.swingAngle = 1.48; }, 560);
+      if (s.mode === "calib") {
+        s.zeroed = true; s.flags.zero = true; s.mode = "main"; s.tip = "空摆校零合格：0 BPN";
+      } else if (!s.wet) {
+        AudioEngine.beep(240, 0.28); s.tip = "⚠ 未洒水干燥摆测无效！请先洒水湿润";
+      } else {
+        const base = s.len126 ? 58 : 49;
+        const val = base + (((s.swings.length * 3) % 3) - 1);
+        if (s.swings.length >= 5) s.swings = [];
+        s.swings.push(val); if (s.swings.length >= 5) s.flags.swing5 = true;
+        s.tip = `第 ${s.swings.length}/5 次摆值：${val} BPN（已接住摆臂）`;
+      }
+    }
+    UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+  },
+
+  // --- SYD-2806F ---
+  spPower(force) {
+    const s = State.sp; s.power = typeof force === "boolean" ? force : !s.power;
+    AudioEngine.beep(s.power ? 1046 : 440, 0.09);
+    if (!s.power) { clearInterval(s.timer); s.stir = false; s.heating = false; }
+    else { s.flags.power = true; s.temp = s.medium === "water" ? 5.0 : 32.0; }
+    s.msg = s.power ? "电源已开启。" : "电源已关闭。";
+    UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+  },
+  spMedium() {
+    const s = State.sp; if (!s.power || s.heating) return;
+    s.medium = s.medium === "water" ? "glycerin" : "water";
+    s.temp = s.medium === "water" ? 5.0 : 32.0; s.soaked = false;
+    AudioEngine.beep(860, 0.06);
+    s.msg = s.medium === "water" ? "蒸馏水浴（起始5℃，适用≤80℃）" : "甘油浴（起始32℃，适用>80℃）";
+    UI.renderHardware(); Stage3D.updateLiveDisplays();
+  },
+  spStir(force) {
+    const s = State.sp; if (!s.power) return;
+    s.stir = typeof force === "boolean" ? force : !s.stir;
+    if (s.stir) s.flags.stir = true;
+    AudioEngine.beep(900, 0.06);
+    Stage3D.setCamera("closeup_stir");
+    s.msg = s.stir ? "磁力搅拌已开启，烧杯浴温均匀。" : "磁力搅拌已关闭。";
+    UI.renderHardware(); UI.renderExam();
+  },
+  spSoak() {
+    const s = State.sp; if (!s.power || s.heating) return;
+    s.soaked = true; s.flags.soak = true; AudioEngine.beep(1020, 0.08);
+    Stage3D.setCamera("closeup_beaker");
+    s.msg = "15 分钟恒温完成，已放入两颗 3.5g 定位钢球，可启动加热。";
+    UI.renderHardware(); UI.renderExam();
+  },
+  spHeat(onDone) {
+    const s = State.sp; if (!s.power || s.heating) return;
+    if (!s.stir) { AudioEngine.beep(240, 0.25); s.msg = "⚠ 请先开启【磁力搅拌】再启动加热！"; UI.renderHardware(); return; }
+    if (!s.soaked) { AudioEngine.beep(240, 0.25); s.msg = "⚠ 请先完成【保温15分】并放置钢球！"; UI.renderHardware(); return; }
+    const targets = { "70#": [47.4, 47.9], "sbs": [68.3, 68.8], "high": [87.6, 88.4] }[s.sample];
+    if (s.sample === "high" && s.medium === "water") { AudioEngine.beep(240, 0.25); s.msg = "⚠ 预计 >80℃，请先切换为【甘油浴】！"; UI.renderHardware(); return; }
+    s.heating = true; s.flags.heat = true; s.t1 = null; s.t2 = null;
+    Stage3D.setCamera("macro_drop");
+    AudioEngine.beep(1080, 0.08); UI.renderExam();
+    s.timer = setInterval(() => {
+      s.rate = +(4.9 + Math.random() * 0.2).toFixed(1);
+      s.temp = +(s.temp + 1.5).toFixed(1);
+      if (s.t1 === null && s.temp >= targets[0]) { s.t1 = targets[0]; AudioEngine.beep(1220, 0.09); }
+      if (s.t2 === null && s.temp >= targets[1]) {
+        s.t2 = targets[1]; s.temp = targets[1];
+        clearInterval(s.timer); s.heating = false; s.rate = 0.0; s.flags.done = true;
+        AudioEngine.beep(1400, 0.16);
+        const avg = Math.round(((s.t1 + s.t2) / 2) * 2) / 2;
+        const diff = +(Math.abs(s.t2 - s.t1)).toFixed(1);
+        s.msg = `双球触底！T1=${s.t1}℃, T2=${s.t2}℃ | 温差${diff}℃(合格) | 软化点=${avg.toFixed(1)}℃`;
+        UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
+        if (onDone) onDone(); return;
+      }
+      s.msg = `控温升温中 (${s.rate}℃/min)… 观察双球包裹沥青下坠至 25.4mm 底板`;
+      UI.renderHardware(); Stage3D.updateLiveDisplays();
+    }, 150);
+  },
+  spReset() {
+    const s = State.sp; clearInterval(s.timer);
+    s.heating = false; s.soaked = false; s.t1 = null; s.t2 = null;
+    s.temp = s.medium === "water" ? 5.0 : 32.0; s.rate = 0.0; s.msg = "已复位。";
+    UI.renderHardware(); Stage3D.updateLiveDisplays();
+  }
+};
+
+/* ==================== 3D 教学视频播放器（双屏障同步 + 自动分镜） ==================== */
+const Player = {
+  idx: 0, playing: false, runId: 0,
+  sleep(ms) { return new Promise(r => setTimeout(r, ms)); },
+
+  async runAction(inst, act, myRun) {
+    if (!act) return;
+    const tapLRK = async (k, wait = 360) => {
+      if (this.runId !== myRun) return;
+      Actions.lrkKey(k); await this.sleep(wait);
+    };
+    const tapBMX = async (k, wait = 360) => {
+      if (this.runId !== myRun) return;
+      Actions.bmxKey(k); await this.sleep(wait);
+    };
+
+    if (inst === "lrk-wh802l") {
+      const s = State.lrk;
+      if (act.type === "power_on") { s.surface = act.surface || "std_block"; Actions.lrkPower(true); }
+      else if (act.type === "run_std_check") { s.surface = "std_block"; s.screen = "menu"; s.menuIdx = 2; UI.renderHardware(); await tapLRK("确认", 320); await new Promise(r => Actions.lrkStartScan("std", r)); }
+      else if (act.type === "goto_params") { s.screen = "menu"; s.menuIdx = 1; UI.renderHardware(); await tapLRK("确认", 320); }
+      else if (act.type === "input_param") { s.screen = "params"; s.paramIdx = act.field === "maxDensity" ? 0 : act.field === "thickness" ? 1 : 2; s.editing = false; UI.renderHardware(); for (const k of act.keys) await tapLRK(k, 320); }
+      else if (act.type === "goto_calib") { s.screen = "menu"; s.menuIdx = 3; UI.renderHardware(); await tapLRK("确认", 320); }
+      else if (act.type === "run_calib") { s.screen = "calib"; s.inputBuf = ""; UI.renderHardware(); for (const k of act.keys) await tapLRK(k, 320); }
+      else if (act.type === "goto_measure") { s.surface = "road_dry"; s.points = []; s.screen = "menu"; s.menuIdx = 0; UI.renderHardware(); await tapLRK("确认", 320); }
+      else if (act.type === "measure_touch_error") { s.screen = "measure"; Actions.lrkStartScan("measure"); await this.sleep(900); if (this.runId === myRun) Actions.lrkTouchFault(); }
+      else if (act.type === "measure_point") { s.handTouch = false; s.screen = "measure"; await new Promise(r => Actions.lrkStartScan("measure", r)); }
+      else if (act.type === "measure_remaining_points") { s.screen = "measure"; while (s.points.length < 5 && this.runId === myRun) { await new Promise(r => Actions.lrkStartScan("measure", r)); await this.sleep(220); } }
+      else if (act.type === "show_stats") { await tapLRK("计算", 350); }
+      else if (act.type === "power_off") { await this.sleep(600); if (this.runId === myRun) Actions.lrkPower(false); }
+    } else if (inst === "syd-2801f") {
+      if (act.type === "level_up") Actions.penLevel();
+      else if (act.type === "power_and_light") { Actions.penPower(true); await this.sleep(360); Actions.penLamp(true); }
+      else if (act.type === "check_time") { State.pen.timeSec = 5.0; State.pen.timerVal = 5.0; UI.renderHardware(); Stage3D.updateLiveDisplays(); }
+      else if (act.type === "align_and_zero") { Actions.penAlign(); await this.sleep(650); Actions.penZero(); }
+      else if (act.type === "run_test" || act.type === "run_remaining") {
+        const s = State.pen;
+        if (!s.power) Actions.penPower(true);
+        while (s.running && this.runId === myRun) await this.sleep(100);
+        if (this.runId !== myRun) return;
+        s.timeSec = 5; s.timerVal = 5;
+        if (act.type === "run_test") {
+          if (!s.aligned) Actions.penAlign();
+          if (!s.zeroed) Actions.penZero();
+          await new Promise(r => Actions.penStart(r));
+        } else {
+          while (s.points.length < 3 && this.runId === myRun) {
+            Actions.penClean(); await this.sleep(260);
+            if (this.runId !== myRun) break;
+            Actions.penAlign(); Actions.penZero(); await new Promise(r => Actions.penStart(r));
+          }
+        }
+      }
+      else if (act.type === "power_off") { await this.sleep(600); if (this.runId === myRun) Actions.penPower(false); }
+    } else if (inst === "bm-x5") {
+      const s = State.bmx;
+      if (act.type === "level_and_power") { s.leveled = true; s.power = true; UI.renderHardware(); Stage3D.updateLiveDisplays(); }
+      else if (act.type === "zero_calib") { await tapBMX("标定"); await tapBMX("启动", 650); }
+      else if (act.type === "check_126") { Actions.bmxPrep("126"); }
+      else if (act.type === "set_temp") { for (const k of act.keys) await tapBMX(k, 320); }
+      else if (act.type === "dry_error") { s.wet = false; await tapBMX("启动", 650); }
+      else if (act.type === "wet_and_swing1") { Actions.bmxPrep("wet"); s.swings = []; await this.sleep(450); await tapBMX("启动", 650); }
+      else if (act.type === "swing_remaining") { s.power = true; s.mode = "main"; if (!s.wet) Actions.bmxPrep("wet"); for (let i=0; i<5 && s.swings.length<5 && this.runId===myRun; i++) { s.sprayPulse = 0.7; await tapBMX("启动", 680); } }
+      else if (act.type === "show_query") { await tapBMX("查询", 350); }
+    } else if (inst === "syd-2806f") {
+      const s = State.sp;
+      if (act.type === "power_and_medium") { s.medium = "water"; s.sample = "70#"; Actions.spPower(true); }
+      else if (act.type === "stir_and_soak") { Actions.spStir(true); await this.sleep(450); Actions.spSoak(); }
+      else if (act.type === "start_heating") {
+        if (!s.power) Actions.spPower(true);
+        if (!s.stir) Actions.spStir(true);
+        if (!s.soaked) Actions.spSoak();
+        Actions.spHeat();
+      }
+      else if (act.type === "wait_balls_drop") {
+        while (s.heating && this.runId === myRun) await this.sleep(200);
+        if (s.t2 === null && this.runId === myRun) {
+          if (!s.power) Actions.spPower(true);
+          if (!s.stir) Actions.spStir(true);
+          if (!s.soaked) Actions.spSoak();
+          Actions.spHeat();
+          while (s.heating && this.runId === myRun) await this.sleep(200);
+        }
+      }
+      else if (act.type === "power_off") { await this.sleep(600); if (this.runId === myRun) Actions.spPower(false); }
+    }
+  },
+
+  updateStepUI(step) {
+    const list = ALL_SCRIPTS[State.inst];
+    document.getElementById("vid-chapter").textContent = step.chapter_title;
+    document.getElementById("vid-step-counter").textContent = `${this.idx + 1} / ${list.length}`;
+    document.getElementById("vid-subtitle").textContent = step.text;
+    document.getElementById("vid-progress").style.width = "0%";
+    UI.setCallout(step.badge || step.title);
+    if (step.cam) Stage3D.setCamera(step.cam);
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", Number(p.dataset.ch) === step.chapter));
+  },
+
+  async playFrom(i) {
+    AudioEngine.unlock();
+    const inst = State.inst;
+    const list = ALL_SCRIPTS[inst];
+    this.idx = Math.max(0, Math.min(list.length - 1, i));
+    this.playing = true;
+    const myRun = ++this.runId;
+    document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+
+    while (this.playing && this.idx < list.length && this.runId === myRun && State.inst === inst) {
+      const step = list[this.idx];
+      this.updateStepUI(step);
+      const fb = document.getElementById("vid-fallback-note");
+      await Promise.all([
+        AudioEngine.playStep(
+          inst, step,
+          (p) => { if (this.runId === myRun) document.getElementById("vid-progress").style.width = Math.round(p * 100) + "%"; },
+          (msg) => { if (msg) { fb.textContent = msg; fb.classList.remove("hidden"); } else fb.classList.add("hidden"); }
+        ),
+        this.runAction(inst, step.action, myRun)
+      ]);
+      if (!this.playing || this.runId !== myRun) break;
+      const next = list[this.idx + 1];
+      const isEnd = !next || next.chapter !== step.chapter;
+      await this.sleep(isEnd ? 1050 : 600);
+      if (!this.playing || this.runId !== myRun) break;
+      if (isEnd && document.getElementById("chk-pause-ch").checked && next) {
+        this.idx++; this.pause(); this.updateStepUI(list[this.idx]); break;
+      }
+      this.idx++;
+    }
+    if (this.idx >= list.length && this.runId === myRun) {
+      this.playing = false; this.idx = 0;
+      document.getElementById("btn-play").textContent = "▶ 重新播放";
+    }
+  },
+
+  pause() {
+    this.playing = false; this.runId++;
+    AudioEngine.stop();
+    document.getElementById("btn-play").textContent = "▶ 继续播放";
+  }
+};
+
+/* ==================== UI 渲染管理 ==================== */
+const UI = {
+  setCallout(txt) {
+    document.getElementById("callout-text").textContent = txt;
+  },
+
+  renderChapters() {
+    const pills = document.getElementById("chapter-pills");
+    pills.innerHTML = "";
+    const list = ALL_SCRIPTS[State.inst];
+    const seen = new Set();
+    list.forEach((s, idx) => {
+      if (!seen.has(s.chapter)) {
+        seen.add(s.chapter);
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pill" + (s.chapter === 0 ? " active" : "");
+        b.dataset.ch = s.chapter; b.textContent = s.chapter_title;
+        b.onclick = () => Player.playFrom(idx);
+        pills.appendChild(b);
+      }
+    });
+    Player.updateStepUI(list[0]);
+  },
+
+  renderSimEnv() {
+    const box = document.getElementById("sim-env-box");
+    if (State.inst === "lrk-wh802l") {
+      const s = State.lrk;
+      box.innerHTML = `<div style="font-size:12.5px;font-weight:800;">工况与路面切换（同步驱动 3D 表面）</div>
+        <div class="env-row">
+          <button class="env-chip ${s.surface==="road_dry"?"active":""}" data-s="road_dry" type="button">干燥沥青路面</button>
+          <button class="env-chip ${s.surface==="std_block"?"active":""}" data-s="std_block" type="button">标准校准块 (2.350)</button>
+          <button class="env-chip ${s.surface==="road_wet"?"active":""}" data-s="road_wet" type="button">表面明水异常</button>
+          <button class="env-chip ${s.surface==="road_loose"?"active":""}" data-s="road_loose" type="button">松散离析</button>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:7px;">
+          <button id="lrk-export" class="btn btn-sm btn-ok" type="button">导出实测 CSV</button>
+          <button id="lrk-fault" class="btn btn-sm" style="background:#fee2e2;color:#b91c1c;" type="button">✋ 模拟扫描误触</button>
+        </div>`;
+      box.querySelectorAll(".env-chip").forEach(b => b.onclick = () => { s.surface = b.dataset.s; this.renderSimEnv(); this.renderHardware(); });
+      document.getElementById("lrk-fault").onclick = () => Actions.lrkTouchFault();
+      document.getElementById("lrk-export").onclick = () => {
+        if (!s.points.length) { alert("请先完成路面密度测量。"); return; }
+        const csv = "\ufeff测点,实测密度(g/cm3),压实度(%),空隙率(%)\n" + s.points.map(p => `${p.idx},${p.density},${p.comp},${p.voids}`).join("\n");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = "LRK-WH802L_实测数据.csv"; a.click();
+      };
+    } else if (State.inst === "syd-2801f") {
+      const s = State.pen;
+      box.innerHTML = `<div style="font-size:12.5px;font-weight:800;">沥青试样与测点清理</div>
+        <div class="env-row">
+          <button class="env-chip ${s.sample==="70#"?"active":""}" data-s="70#" type="button">70# 基质沥青 (25℃)</button>
+          <button class="env-chip ${s.sample==="sbs"?"active":""}" data-s="sbs" type="button">SBS 改性沥青 (25℃)</button>
+          <button class="env-chip ${s.sample==="90#"?"active":""}" data-s="90#" type="button">90# 基质沥青 (25℃)</button>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:7px;">
+          <button id="pen-lvl" class="btn btn-sm" type="button">⚖ 调平水准泡</button>
+          <button id="pen-cln" class="btn btn-sm" type="button">🧻 擦净标准针(换点)</button>
+        </div>`;
+      box.querySelectorAll(".env-chip").forEach(b => b.onclick = () => { s.sample = b.dataset.s; s.points = []; this.renderSimEnv(); this.renderHardware(); });
+      document.getElementById("pen-lvl").onclick = () => Actions.penLevel();
+      document.getElementById("pen-cln").onclick = () => Actions.penClean();
+    } else if (State.inst === "bm-x5") {
+      const s = State.bmx;
+      box.innerHTML = `<div style="font-size:12.5px;font-weight:800;">现场机械与路面准备（同步 3D 动作）</div>
+        <div class="env-row">
+          <button class="env-chip ${s.leveled?"active":""}" data-k="level" type="button">⚖ 底座调平</button>
+          <button class="env-chip ${s.len126?"active":""}" data-k="126" type="button">📏 核定 126mm 长度</button>
+          <button class="env-chip ${s.wet?"active":""}" data-k="wet" type="button">💧 洒水湿润路面</button>
+          <button class="env-chip ${s.power?"active":""}" data-k="power" type="button">⏻ 电源开关</button>
+        </div>`;
+      box.querySelectorAll(".env-chip").forEach(b => b.onclick = () => Actions.bmxPrep(b.dataset.k));
+    } else {
+      const s = State.sp;
+      box.innerHTML = `<div style="font-size:12.5px;font-weight:800;">沥青试样选择（3D 实时模拟升温与拉丝落球）</div>
+        <div class="env-row">
+          <button class="env-chip ${s.sample==="70#"?"active":""}" data-s="70#" type="button">70# 基质 (~47.5℃ 水浴)</button>
+          <button class="env-chip ${s.sample==="sbs"?"active":""}" data-s="sbs" type="button">SBS 改性 (~68.5℃ 水浴)</button>
+          <button class="env-chip ${s.sample==="high"?"active":""}" data-s="high" type="button">高软化点 (~88℃ 甘油)</button>
+        </div>`;
+      box.querySelectorAll(".env-chip").forEach(b => b.onclick = () => { s.sample = b.dataset.s; Actions.spReset(); this.renderSimEnv(); });
+    }
+  },
+
+  renderHardware() {
+    const box = document.getElementById("panel-hardware");
+    if (State.inst === "lrk-wh802l") {
+      const s = State.lrk;
+      let lcdHtml = `<div style="text-align:center;padding-top:26px;opacity:0.5;font-weight:700;">[ 电源已关闭 · 请按左下角开关开机 ]</div>`;
+      if (s.power) {
+        const surf = { road_dry: "干燥路面", std_block: "标准块", road_wet: "明水", road_loose: "松散" }[s.surface];
+        const bar = `<div style="display:flex;justify-content:space-between;font-size:10.5px;border-bottom:1px dashed rgba(27,40,20,0.35);margin-bottom:4px;font-weight:800;"><span>LRK-WH802L | ${surf}</span><span>🔋94%</span></div>`;
+        if (s.screen === "fault") lcdHtml = bar + `<strong>!! 电磁场受扰告警 !!</strong><br/>测试期间触碰机身，数据作废<br/>[确认/取消] 返回重测`;
+        else if (s.screen === "menu") {
+          const items = ["1. 路面密度测试 (5点法)", "2. 混合料参数设置", "3. 标准块检定", "4. 钻芯标定与偏置"];
+          lcdHtml = bar + items.map((t, i) => `<div class="lrk-line ${i===s.menuIdx?"sel":""}">${i===s.menuIdx?"▶ ":"  "}${t}</div>`).join("");
+        } else if (s.screen === "std") {
+          lcdHtml = bar + `标准块参考: 2.350 g/cm³<br/>` + (s.scanning ? `扫描中 ${s.scanPct}% · 请勿触碰!` : (s.stdResult ? `实测: <strong>${s.stdResult.val.toFixed(3)}</strong> (${s.stdResult.pass?"合格":"超差"})` : `按 [确认] 开始 3 秒检定`));
+        } else if (s.screen === "params") {
+          const rows = [["最大理论密度", s.params.maxDensity.toFixed(3)+" g/cm³"], ["铺层厚度", s.params.thickness+" mm"], ["公称最大粒径", s.params.aggSize.toFixed(1)+" mm"]];
+          lcdHtml = bar + rows.map((r, i) => `<div class="lrk-line ${i===s.paramIdx?"sel":""}">${r[0]}: ${(i===s.paramIdx&&s.editing)?(s.inputBuf+"_"):r[1]}</div>`).join("");
+        } else if (s.screen === "calib") {
+          lcdHtml = bar + `仪器原始读数: 2.345<br/>输入钻芯密度: <strong>${s.inputBuf||"____"}</strong><br/>当前偏置: ${s.params.offset>=0?"+":""}${s.params.offset.toFixed(3)}`;
+        } else if (s.screen === "measure") {
+          const pt = s.points[s.points.length - 1];
+          lcdHtml = bar + `已测: ${s.points.length}/5 | 理论密度:${s.params.maxDensity.toFixed(3)}<br/>` + (s.scanning ? `扫描中 ${s.scanPct}% · 立即松手!` : (pt ? `第${pt.idx}点: <strong>${pt.density.toFixed(3)}</strong> | 压实度 <strong>${pt.comp.toFixed(1)}%</strong>` : `按 [确认] 测第1点，[计算] 汇总`));
+        } else if (s.screen === "stats") {
+          if (!s.points.length) lcdHtml = bar + `暂无实测数据`;
+          else {
+            const avg = s.points.reduce((a,b)=>a+b.density,0)/s.points.length;
+            const k = (avg / s.params.maxDensity) * 100;
+            lcdHtml = bar + `统计点数: ${s.points.length} | 平均密度: <strong>${avg.toFixed(3)}</strong><br/>平均压实度: <strong>${k.toFixed(1)}%</strong> (${k>=96?"达标":"偏低"})`;
+          }
+        }
+      }
+      box.innerHTML = `<div class="lrk-panel">
+        <div class="lrk-head">LRK-WH802L 沥青无核密度仪（1:1 控制面板）</div>
+        <div class="lrk-lcd ${s.power?"on":""}">${lcdHtml}</div>
+        <div class="lrk-warn"><span style="color:#c81e1e;font-size:11.5px;font-weight:800;">测试开始后不能触摸仪器!!!</span><span style="color:#1d4ed8;font-weight:900;font-style:italic;">LRA</span></div>
+        <div class="lrk-deck">
+          <div class="lrk-pwr">
+            <span style="font-size:10.5px;color:#b91c1c;font-weight:800;">开关</span>
+            <button id="lrk-pwr-btn" class="rocker ${s.power?"on":""}" type="button"><span>I</span><span>O</span></button>
+          </div>
+          <div class="lrk-keys">
+            ${["7","8","9","↑","4","5","6","↓","1","2","3","取消","计算",".","0","确认"].map(k => {
+              const cls = k==="确认"?"ok":(["↑","↓","取消","计算"].includes(k)?"fn":"");
+              return `<button class="lk ${cls}" data-k="${k}" type="button">${k}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>`;
+      document.getElementById("lrk-pwr-btn").onclick = () => Actions.lrkPower();
+      box.querySelectorAll(".lk").forEach(b => b.onclick = () => Actions.lrkKey(b.dataset.k));
+    } else if (State.inst === "syd-2801f") {
+      const s = State.pen;
+      box.innerHTML = `<div class="pen-panel">
+        <div style="text-align:center;font-size:12px;font-weight:800;margin-bottom:7px;">SYD-2801F 针入度试验器 · 上海昌吉</div>
+        <div class="pen-top">
+          <div class="pen-box"><div class="l">针入度 (0.1mm)</div><div class="v">${s.power?s.penVal.toFixed(1):"---"}</div></div>
+          <div class="pen-box"><div class="l">电磁定时</div><div class="v red">${s.power?s.timerVal.toFixed(1)+"s":"----"}</div></div>
+          <div class="pen-box"><div class="l">水平 / 点数</div><div class="v" style="font-size:13px;color:${s.leveled?"#4ade80":"#f87171"}">${s.leveled?"已调平":"未调平"} · ${s.points.length}/3</div></div>
+        </div>
+        <div class="pen-btns">
+          <button id="p-pwr" class="pk ${s.power?"on":""}" type="button">电源</button>
+          <button id="p-lamp" class="pk ${s.lamp?"lamp":""}" type="button">照明</button>
+          <button id="p-time" class="pk" type="button">时间(${s.timeSec}s)</button>
+          <button id="p-lvl" class="pk ${s.leveled?"on":""}" type="button">调平</button>
+          <button id="p-align" class="pk ${s.aligned?"on":""}" type="button">对针</button>
+          <button id="p-zero" class="pk ${s.zeroed?"on":""}" type="button">清零</button>
+          <button id="p-clean" class="pk" type="button">擦针换点</button>
+          <button id="p-start" class="pk on" type="button">启动</button>
+        </div>
+        <div style="margin-top:8px;font-size:11.5px;color:#cbd5e1;background:#27272a;padding:6px 8px;border-radius:6px;">${s.msg}</div>
+      </div>`;
+      document.getElementById("p-pwr").onclick = () => Actions.penPower();
+      document.getElementById("p-lamp").onclick = () => Actions.penLamp();
+      document.getElementById("p-time").onclick = () => Actions.penTime();
+      document.getElementById("p-lvl").onclick = () => Actions.penLevel();
+      document.getElementById("p-align").onclick = () => Actions.penAlign();
+      document.getElementById("p-zero").onclick = () => Actions.penZero();
+      document.getElementById("p-clean").onclick = () => Actions.penClean();
+      document.getElementById("p-start").onclick = () => Actions.penStart();
+    } else if (State.inst === "bm-x5") {
+      const s = State.bmx;
+      let lcd = "电源未开启<br/>点击绿色[启动]开机";
+      if (s.power) {
+        if (s.mode === "calib") lcd = "【空摆校零】<br/>抬高摆臂不触地<br/>按绿色[启动]归零";
+        else if (s.mode === "temp") lcd = `【温度设置】当前:${s.temp}℃<br/>新输入: <strong>${s.inputBuf||"_"}</strong> ℃<br/>按[确认]保存`;
+        else if (s.mode === "query") {
+          if (!s.swings.length) lcd = "【数据查询】暂无数据";
+          else {
+            const avg = +(s.swings.reduce((a,b)=>a+b,0)/s.swings.length).toFixed(1);
+            const diff = Math.max(...s.swings)-Math.min(...s.swings);
+            const d = bmxTempDelta(s.temp);
+            lcd = `均值:${avg} 极差:${diff}(${diff<=3?"合格":"超差"})<br/>温度:${s.temp}℃(Δ=${d>=0?"+":""}${d})<br/><strong>BPN20 = ${Math.round(avg+d)}</strong>`;
+          }
+        } else lcd = `温度:${s.temp}℃ 零点:${s.zeroed?"OK":"未校"}<br/>已测:${s.swings.length}/5 [${s.swings.join(",")||"-"}]<br/>${s.tip}`;
+      }
+      box.innerHTML = `<div class="bmx-panel">
+        <div class="bmx-inner">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#334155;margin-bottom:5px;">
+            <span>BM-X5 智能数字化摆式摩擦仪</span>
+            <span style="color:#b45309;">${s.leveled?"已调平":"未调平"}·${s.len126?"126mm✓":"未核126"}·${s.wet?"已洒水":"干燥"}</span>
+          </div>
+          <div class="bmx-grid">
+            <div>
+              <div class="bmx-lcd ${s.power?"on":""}">${lcd}</div>
+              <div class="bmx-fn">
+                ${["选择","设置","<",">","打印","标定","返回","清除"].map(k => `<button class="bk ${k==="清除"?"clr":""}" data-k="${k}" type="button">${k}</button>`).join("")}
+              </div>
+            </div>
+            <div class="bmx-abcd">
+              ${["a","b","c","d"].map(k => `<button class="bk" data-k="${k}" type="button">${k}</button>`).join("")}
+            </div>
+            <div class="bmx-num">
+              ${["7","8","9","4","5","6","1","2","3","0",".","+/-","查询","启动","确认"].map(k => `<button class="bk ${k==="启动"?"start":""}" data-k="${k}" type="button">${k}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div>`;
+      box.querySelectorAll(".bk").forEach(b => b.onclick = () => Actions.bmxKey(b.dataset.k));
+    } else {
+      const s = State.sp;
+      const avgTxt = (s.t1 !== null && s.t2 !== null) ? (Math.round(((s.t1+s.t2)/2)*2)/2).toFixed(1) + "℃" : "--.-℃";
+      box.innerHTML = `<div class="sp-panel">
+        <div style="text-align:center;font-size:12px;font-weight:800;margin-bottom:7px;">SYD-2806F 沥青软化点试验器 · 上海昌吉</div>
+        <div class="sp-meters">
+          <div class="sp-m"><div class="l">实时浴温</div><div class="v">${s.power?s.temp.toFixed(1)+"℃":"--.-℃"}</div></div>
+          <div class="sp-m"><div class="l">升温速率</div><div class="v">${s.power?s.rate.toFixed(1)+"℃/m":"0.0"}</div></div>
+          <div class="sp-m"><div class="l">软化点均值</div><div class="v">${avgTxt}</div></div>
+        </div>
+        <div class="sp-btns">
+          <button id="sp-pwr" class="spb ${s.power?"on":""}" type="button">电源</button>
+          <button id="sp-med" class="spb" type="button">介质:${s.medium==="water"?"水浴":"甘油"}</button>
+          <button id="sp-stir" class="spb ${s.stir?"on":""}" type="button">磁力搅拌</button>
+          <button id="sp-soak" class="spb ${s.soaked?"on":""}" type="button">保温15分</button>
+          <button id="sp-heat" class="spb ${s.heating?"heat":""}" type="button">加热启动</button>
+          <button id="sp-rst" class="spb" type="button">复位</button>
+        </div>
+        <div style="margin-top:8px;font-size:11.5px;color:#cbd5e1;background:#0f172a;padding:6px 8px;border-radius:6px;">${s.msg}</div>
+      </div>`;
+      document.getElementById("sp-pwr").onclick = () => Actions.spPower();
+      document.getElementById("sp-med").onclick = () => Actions.spMedium();
+      document.getElementById("sp-stir").onclick = () => Actions.spStir();
+      document.getElementById("sp-soak").onclick = () => Actions.spSoak();
+      document.getElementById("sp-heat").onclick = () => Actions.spHeat();
+      document.getElementById("sp-rst").onclick = () => Actions.spReset();
+    }
+  },
+
+  renderExam() {
+    const map = {
+      "lrk-wh802l": {
+        flags: State.lrk.flags, penalty: State.lrk.touchFaultCount * 5,
+        extra: `（违规触碰 ${State.lrk.touchFaultCount} 次）`,
+        tasks: [
+          ["stdDone", "第 1 关：切至“标准校准块”开机完成标准块检定合格"],
+          ["maxDSet", "第 2 关：进入参数设置，将最大理论密度修改为 2.512"],
+          ["thickSet", "第 3 关：将铺层厚度修改为 40 mm 并保存"],
+          ["pts3Done", "第 4 关：进入路面密度测试，无触碰完成 ≥3 点测量"],
+          ["statsDone", "第 5 关：按【计算】键输出统计压实度"]
+        ]
+      },
+      "syd-2801f": {
+        flags: State.pen.flags, penalty: 0, extra: "",
+        tasks: [
+          ["leveled", "第 1 关：点击【调平】使底座水准泡居中"],
+          ["alignedZero", "第 2 关：开机开灯，完成【对针】并【清零】"],
+          ["pt1", "第 3 关：按【启动】完成第 1 点 5 秒贯入测试"],
+          ["cleaned", "第 4 关：点击【擦针换点】清洁针尖并切换测点"],
+          ["pt3", "第 5 关：完成 3 点平行贯入并判定极差"]
+        ]
+      },
+      "bm-x5": {
+        flags: State.bmx.flags, penalty: 0, extra: "",
+        tasks: [
+          ["prep", "第 1 关：在仿真区完成底座调平、126mm校核与洒水"],
+          ["zero", "第 2 关：开机按【标定】再按绿色【启动】完成空摆校零"],
+          ["temp25", "第 3 关：按【设置】输入路面温度 25 ℃并【确认】"],
+          ["swing5", "第 4 关：在湿润路面按【启动】连测 5 次摆值"],
+          ["query", "第 5 关：按【查询】查看 BPN20 温度修正结果"]
+        ]
+      },
+      "syd-2806f": {
+        flags: State.sp.flags, penalty: 0, extra: "",
+        tasks: [
+          ["power", "第 1 关：打开软化点试验器总电源"],
+          ["stir", "第 2 关：开启【磁力搅拌】保持浴温均匀"],
+          ["soak", "第 3 关：点击【保温15分】并放入 3.5g 钢球"],
+          ["heat", "第 4 关：点击【加热启动】按 5.0℃/min 控温升温"],
+          ["done", "第 5 关：完成双球触底 25.4mm 并获得 0.5℃ 修约结果"]
+        ]
+      }
+    }[State.inst];
+
+    let done = 0;
+    document.getElementById("exam-tasks").innerHTML = map.tasks.map(([k, lbl]) => {
+      const ok = !!map.flags[k]; if (ok) done++;
+      return `<div class="task-item ${ok?"done":""}"><span>${ok?"✅":"⬜"}</span><span>${lbl}</span></div>`;
+    }).join("");
+    const score = Math.max(0, done * 20 - map.penalty);
+    document.getElementById("exam-score-tag").textContent = `得分：${score} / 100`;
+
+    const cert = document.getElementById("exam-cert");
+    if (done === map.tasks.length) {
+      const nm = document.getElementById("stu-name").value.trim() || "未填写姓名";
+      const sid = document.getElementById("stu-id").value.trim() || "未填写学号";
+      cert.classList.remove("hidden");
+      cert.innerHTML = `<div style="font-weight:800;color:var(--brand);margin-bottom:5px;">🎓 ${INST_META[State.inst].title} · 考核通过凭证</div>
+        <div style="font-size:12.5px;line-height:1.7;">学生：<strong></strong> | 学号：<strong></strong><br/>成绩：<strong>${score} 分</strong>${map.extra}<br/>时间：${new Date().toLocaleString("zh-CN")}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">请直接手机截图提交给指导老师</div>`;
+      const fields = cert.querySelectorAll("strong");
+      fields[0].textContent = nm; fields[1].textContent = sid;
+    } else cert.classList.add("hidden");
+  },
+
+  renderManual() {
+    const box = document.getElementById("panel-manual");
+    box.oninput = box.onchange = null;
+    const printBtn = `<button class="btn btn-sm btn-primary no-print" onclick="window.print()" type="button">打印 A4 纸质版</button>`;
+    if (State.inst === "lrk-wh802l") {
+      box.innerHTML = `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">LRK-WH802L 标准操作规程</h3>${printBtn}</div>
+        <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">依据：《公路路基路面现场测试规程》JTG 3450—2019（T 0925）</p>
+        <ol style="font-size:12.5px;line-height:1.68;padding-left:18px;margin:0;">
+          <li><strong>标准块核验</strong>：放于标准块开机执行标准块检定，确保误差在允许范围内。</li>
+          <li><strong>参数设置</strong>：逐项输入最大理论密度（如 AC-13 常用 2.485 g/cm³）、铺层厚度（mm）和公称最大粒径（mm）。</li>
+          <li><strong>钻芯标定</strong>：新混合料首次检测前，输入现场钻芯毛体积密度，自动写入偏置修正值。</li>
+          <li><strong>五点梅花实测</strong>：清扫测点无明水浮料，按【确认】后<strong>立即撤手（测试中严禁触碰仪器）</strong>，3 秒读数并顺时针完成四周 15 cm 五点测量。</li>
+          <li><strong>统计关机</strong>：按【计算】汇总压实度，实验后关机干布擦净底盘装箱。</li>
+        </ol></div>
+        <div class="card"><h4 style="margin:0 0 6px;font-size:13.5px;">随堂五点实验记录表（自动计算）</h4>
+        <div style="font-size:12px;margin-bottom:6px;">最大理论密度：<input id="m-maxd" type="number" step="0.001" value="2.485" style="width:76px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;" /> g/cm³</div>
+        <table class="manual-table"><thead><tr><th>测点</th><th>密度(g/cm³)</th><th>压实度(%)</th><th>空隙率(%)</th></tr></thead>
+        <tbody id="m-tbody">${[1,2,3,4,5].map(i=>`<tr><td>第${i}点</td><td><input class="m-d" type="number" step="0.001" placeholder="2.360"/></td><td class="m-k">—</td><td class="m-v">—</td></tr>`).join("")}</tbody>
+        <tfoot><tr style="font-weight:700;background:#eff6ff;"><td>均值</td><td id="m-ad">—</td><td id="m-ak">—</td><td id="m-av">—</td></tr></tfoot></table></div>`;
+      const calc = () => {
+        const md = parseFloat(document.getElementById("m-maxd").value) || 2.485;
+        let sum = 0, cnt = 0;
+        box.querySelectorAll("#m-tbody tr").forEach(tr => {
+          const v = parseFloat(tr.querySelector(".m-d").value);
+          if (!isNaN(v) && v > 0) { const k = v / md * 100; tr.querySelector(".m-k").textContent = k.toFixed(1)+"%"; tr.querySelector(".m-v").textContent = (100-k).toFixed(1)+"%"; sum += v; cnt++; }
+        });
+        if (cnt) { const ad = sum/cnt, ak = ad/md*100; document.getElementById("m-ad").textContent = ad.toFixed(3); document.getElementById("m-ak").textContent = ak.toFixed(1)+"%"; document.getElementById("m-av").textContent = (100-ak).toFixed(1)+"%"; }
+      };
+      box.oninput = calc;
+    } else if (State.inst === "syd-2801f") {
+      box.innerHTML = `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">SYD-2801F 针入度试验规程</h3>${printBtn}</div>
+        <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">历史教案：JTG E20—2011（T 0604，已废止）；正式试验按 JTG 3410—2025。</p>
+        <ol style="font-size:12.5px;line-height:1.68;padding-left:18px;margin:0;">
+          <li><strong>恒温与调平</strong>：25℃±0.1℃ 保温 1.5h，水面没过试样 ≥10mm；调平底座水准泡。</li>
+          <li><strong>荷载与定时</strong>：标准针+连杆+砝码总重 100g±0.05g，定时 5.0s。</li>
+          <li><strong>对针与清零</strong>：开启鹅颈照明，针尖缓降至与沥青表面倒影相切后清零。</li>
+          <li><strong>三点平行</strong>：每次测完擦净标准针，点距及距皿壁均 ≥10mm，极差 ≤4（50～149段），取均值修约至整数。</li>
+        </ol></div>
+        <div class="card"><h4 style="margin:0 0 6px;font-size:13.5px;">随堂三点记录表（自动判定极差）</h4>
+        <table class="manual-table"><thead><tr><th>测点</th><th>读数 (0.1mm)</th><th>要求</th></tr></thead>
+        <tbody><tr><td>第1点</td><td><input class="mp-in" type="number" step="0.1" placeholder="68.5"/></td><td>距壁≥10mm</td></tr>
+        <tr><td>第2点</td><td><input class="mp-in" type="number" step="0.1" placeholder="69.1"/></td><td>点距≥10mm</td></tr>
+        <tr><td>第3点</td><td><input class="mp-in" type="number" step="0.1" placeholder="67.9"/></td><td>已擦净针尖</td></tr></tbody>
+        <tfoot><tr style="font-weight:700;background:#eff6ff;"><td>结果</td><td id="mp-avg">—</td><td id="mp-jdg">待输入</td></tr></tfoot></table></div>`;
+      box.oninput = () => {
+        const vs = [...box.querySelectorAll(".mp-in")].map(i=>parseFloat(i.value)).filter(v=>!isNaN(v));
+        if (vs.length === 3) {
+          const avg = Math.round(vs.reduce((a,b)=>a+b,0)/3), diff = +(Math.max(...vs)-Math.min(...vs)).toFixed(1);
+          document.getElementById("mp-avg").textContent = avg + " (0.1mm)";
+          document.getElementById("mp-jdg").textContent = `极差 ${diff} (${diff<=4?"合格":"超差"})`;
+        }
+      };
+    } else if (State.inst === "bm-x5") {
+      box.innerHTML = `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">BM-X5 摆式摩擦系数规程</h3>${printBtn}</div>
+        <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">课堂示例：正式数显检测核对 JTG 3450—2019 T 0969，T 0964 为指针型。</p>
+        <ol style="font-size:12.5px;line-height:1.68;padding-left:18px;margin:0;">
+          <li><strong>调平与校零</strong>：摆动方向与行车一致，调平水准泡，抬高摆臂按【标定】空摆校零（0 BPN）。</li>
+          <li><strong>核定 126mm</strong>：用 126mm 标尺微调立柱手轮，使橡胶片左右边缘精准对齐红刻线。</li>
+          <li><strong>温度与洒水</strong>：按【设置】输入潮湿路面温度，每次摆测前必须充分洒水，摆回时及时接住摆臂。</li>
+          <li><strong>五次极差与修正</strong>：连测 5 次极差 ≤3 BPN，按【查询】获取 BPN20。</li>
+        </ol></div>
+        <div class="card"><h4 style="margin:0 0 6px;font-size:13.5px;">五次摆值与 BPN20 换算表</h4>
+        <div style="font-size:12px;margin-bottom:6px;">路面温度：<select id="mb-t" style="padding:3px;border:1px solid #cbd5e1;border-radius:5px;"><option value="-2">10℃(-2)</option><option value="-1">15℃(-1)</option><option value="0">20℃(0)</option><option value="2" selected>25℃(+2)</option><option value="3">30℃(+3)</option><option value="5">35℃(+5)</option></select></div>
+        <table class="manual-table"><thead><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+        <tbody><tr>${[58,57,59,58,58].map(v=>`<td><input class="mb-in" type="number" placeholder="${v}"/></td>`).join("")}</tr></tbody></table>
+        <div id="mb-res" style="text-align:center;font-weight:700;color:var(--brand);font-size:12.5px;">输入 5 次摆值自动换算 BPN20</div></div>`;
+      const calc = () => {
+        const vs = [...box.querySelectorAll(".mb-in")].map(i=>parseFloat(i.value)).filter(v=>!isNaN(v));
+        const d = parseFloat(document.getElementById("mb-t").value);
+        if (vs.length === 5) {
+          const avg = +(vs.reduce((a,b)=>a+b,0)/5).toFixed(1), diff = Math.max(...vs)-Math.min(...vs);
+          document.getElementById("mb-res").textContent = `均值=${avg} | 极差=${diff}(${diff<=3?"合格":"超差"}) | BPN20 = ${Math.round(avg+d)}`;
+        }
+      };
+      box.oninput = box.onchange = calc;
+    } else {
+      box.innerHTML = `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">SYD-2806F 沥青软化点规程</h3>${printBtn}</div>
+        <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">历史教案：JTG E20—2011（T 0606，已废止）；正式试验按 JTG 3410—2025。</p>
+        <ol style="font-size:12.5px;line-height:1.68;padding-left:18px;margin:0;">
+          <li><strong>介质选择</strong>：软化点 ≤80℃ 用蒸馏水（起始 5℃）；＞80℃ 用甘油浴（起始 32℃）。</li>
+          <li><strong>搅拌与恒温</strong>：必须开启磁力搅拌保证温度均匀，恒温保持 15 min。</li>
+          <li><strong>控温升温与落球</strong>：放上 3.5g 定位钢球启动加热，3 min 后升温速率控制在 5.0±0.5 ℃/min，记录双球触及 25.4mm 底板温度 T1、T2。</li>
+          <li><strong>允许差与修约</strong>：水浴两球温差 ≤1.0℃（甘油 ≤2.0℃），取均值修约至 0.5℃。</li>
+        </ol></div>
+        <div class="card"><h4 style="margin:0 0 6px;font-size:13.5px;">双球软化点记录表（自动修约至 0.5℃）</h4>
+        <table class="manual-table"><thead><tr><th>左球 T1 (℃)</th><th>右球 T2 (℃)</th><th>温差 (℃)</th><th>软化点 (℃)</th></tr></thead>
+        <tbody><tr><td><input id="ms-1" type="number" step="0.1" placeholder="47.4"/></td><td><input id="ms-2" type="number" step="0.1" placeholder="47.9"/></td><td id="ms-d">—</td><td id="ms-f" style="font-weight:700;color:var(--brand);">—</td></tr></tbody></table></div>`;
+      box.oninput = () => {
+        const a = parseFloat(document.getElementById("ms-1").value), b = parseFloat(document.getElementById("ms-2").value);
+        if (!isNaN(a) && !isNaN(b)) {
+          const d = +(Math.abs(a-b)).toFixed(1), f = (Math.round(((a+b)/2)*2)/2).toFixed(1);
+          document.getElementById("ms-d").textContent = d + (d<=1.0?" (合格)":" (>1.0)");
+          document.getElementById("ms-f").textContent = f + " ℃";
+        }
+      };
+    }
+  },
+
+  switchInst(inst) {
+    if (!INST_META[inst]) inst = "lrk-wh802l";
+    if (Player.playing) Player.pause();
+    State.inst = inst;
+    Player.idx = 0;
+    document.getElementById("btn-play").textContent = "▶ 开始播放";
+    document.getElementById("top-title").textContent = INST_META[inst].title;
+    document.getElementById("top-sub").textContent = INST_META[inst].sub;
+    document.querySelectorAll(".inst-tab").forEach(b => b.classList.toggle("active", b.dataset.inst === inst));
+    this.renderChapters();
+    this.renderSimEnv();
+    this.renderHardware();
+    this.renderExam();
+    this.renderManual();
+    Stage3D.switchInstrument(inst);
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("inst", inst);
+      history.replaceState(null, "", u.toString());
+    } catch (e) {}
+  },
+
+  switchTab(tab) {
+    State.tab = tab;
+    if (tab !== "video" && Player.playing) Player.pause();
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === tab));
+    document.getElementById("panel-video").classList.toggle("hidden", tab !== "video");
+    document.getElementById("panel-sim").classList.toggle("hidden", tab !== "sim");
+    document.getElementById("panel-exam").classList.toggle("hidden", tab !== "exam");
+    document.getElementById("panel-manual").classList.toggle("hidden", tab !== "manual");
+    document.getElementById("stage-card").classList.toggle("hidden", tab === "manual");
+    document.getElementById("panel-hardware").classList.toggle("hidden", tab === "manual");
+    if (tab === "exam") this.renderExam();
+    if (tab !== "manual" && Stage3D._onResize) setTimeout(Stage3D._onResize, 60);
+  }
+};
+
+/* ==================== 启动入口 ==================== */
+(function bootstrap() {
+  document.querySelectorAll(".inst-tab").forEach(b => b.onclick = () => UI.switchInst(b.dataset.inst));
+  document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => UI.switchTab(b.dataset.tab));
+
+  document.getElementById("btn-play").onclick = () => Player.playing ? Player.pause() : Player.playFrom(Player.idx);
+  document.getElementById("btn-prev").onclick = () => Player.playFrom(Player.idx - 1);
+  document.getElementById("btn-next").onclick = () => Player.playFrom(Player.idx + 1);
+  document.getElementById("sel-rate").onchange = (e) => {
+    AudioEngine.rate = parseFloat(e.target.value);
+    AudioEngine.el.playbackRate = AudioEngine.rate;
+  };
+  document.getElementById("btn-mute").onclick = (e) => {
+    AudioEngine.muted = !AudioEngine.muted;
+    e.target.classList.toggle("muted", AudioEngine.muted);
+    e.target.textContent = AudioEngine.muted ? "🔇 已静音" : "🔊 语音开";
+    if (AudioEngine.muted) AudioEngine.el.pause();
+  };
+
+  // 视角快捷按钮与大屏切换
+  document.getElementById("cam-overview").onclick = () => Stage3D.setCamera("overview");
+  document.getElementById("cam-closeup").onclick = () => {
+    const map = { "lrk-wh802l": "closeup_lcd", "syd-2801f": "macro_needle", "bm-x5": "macro_ruler", "syd-2806f": "macro_drop" };
+    Stage3D.setCamera(map[State.inst]);
+  };
+  document.getElementById("cam-expand").onclick = (e) => {
+    const card = document.getElementById("stage-card");
+    const exp = card.classList.toggle("expanded");
+    e.target.textContent = exp ? "✕ 退出" : "⛶ 大屏";
+    if (Stage3D._onResize) setTimeout(Stage3D._onResize, 60);
+  };
+
+  // 支持从二维码 URL 参数直接定位对应仪器，例如 ?inst=syd-2801f
+  let initInst = "lrk-wh802l";
+  try {
+    const q = new URLSearchParams(location.search).get("inst") || location.hash.replace("#", "");
+    if (Object.hasOwnProperty.call(INST_META, q)) initInst = q;
+  } catch (e) {}
+  UI.switchInst(initInst);
+})();
+</script>
+</body>
+</html>
