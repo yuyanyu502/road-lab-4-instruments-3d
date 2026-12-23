@@ -27,7 +27,7 @@ POSTERS = [
         "query": "?inst=syd-2801f",
         "title": "SYD-2801F 针入度试验器",
         "warn": "⚠ 试验前务必调平水准泡，每次测试后擦净标准针！",
-        "std": "课堂历史教案 T 0604 · 现行沥青试验规程 JTG 3410—2025",
+        "std": "依据：《公路工程沥青及沥青混合料试验规程》JTG E20—2011 (T 0604)",
         "footer": "标准条件：25℃ · 100g 荷载 · 5.0s · 点距≥10mm · 三点平行测试",
         "out": "贴纸2_SYD-2801F针入度试验器.png",
     },
@@ -35,7 +35,7 @@ POSTERS = [
         "query": "?inst=bm-x5",
         "title": "BM-X5 数显摆式摩擦系数测定仪",
         "warn": "⚠ 每次摆测前必须充分洒水，并核定 126mm 滑动长度！",
-        "std": "课堂仿真 · 正式数显检测核对 JTG 3450—2019 T 0969",
+        "std": "依据：《公路路基路面现场测试规程》JTG 3450—2019 (T 0964)",
         "footer": "连测 5 次（极差≤3 BPN），摆回时及时接住防止摔伤橡胶片",
         "out": "贴纸3_BM-X5摆式摩擦系数测定仪.png",
     },
@@ -43,7 +43,7 @@ POSTERS = [
         "query": "?inst=syd-2806f",
         "title": "SYD-2806F 沥青软化点试验器",
         "warn": "⚠ 加热时必须开启磁力搅拌，≤80℃用水浴、>80℃用甘油！",
-        "std": "课堂历史教案 T 0606 · 现行沥青试验规程 JTG 3410—2025",
+        "std": "依据：《公路工程沥青及沥青混合料试验规程》JTG E20—2011 (T 0606)",
         "footer": "保温 15min · 控温 5.0±0.5℃/min · 双球触底取均值修约至 0.5℃",
         "out": "贴纸4_SYD-2806F沥青软化点试验器.png",
     },
@@ -51,7 +51,7 @@ POSTERS = [
         "query": "",
         "title": "道路工程实验室 · 四台仪器 3D 实训",
         "warn": "无核密度仪 · 针入度仪 · 摆式摩擦仪 · 软化点仪",
-        "std": "高精度 3D 分镜教学 · 中文配音 · 1:1 仿真 · 实操考核 · 操作手册",
+        "std": "高精度 3D 分镜教学 · 真人语音 · 1:1 仿真 · 实操考核 · 操作手册",
         "footer": "可贴于实验室墙面或公告栏，微信扫码一站式预习与考核",
         "out": "贴纸0_实验室四台仪器总入口.png",
     },
@@ -88,7 +88,7 @@ def make_one(base_url: str, cfg: dict, out_dir: Path) -> None:
     draw.rounded_rectangle([46, 225, W - 46, 315], radius=16, fill=box_fill, outline=box_line, width=4)
     draw.text((W // 2, 270), cfg["warn"], fill=txt_col, font=load_cn_font(27), anchor="mm")
 
-    qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=14, border=4)
+    qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=14, border=2)
     qr.add_data(url)
     qr.make(fit=True)
     qr_img = qr.make_image(fill_color="#111827", back_color="#FFFFFF").convert("RGB").resize((540, 540), Image.Resampling.NEAREST)
