@@ -155,15 +155,22 @@
   /* ===== 仪器 1:1 实体控制面板 ===== */
   .hl-ring { outline: 3px solid #ef4444 !important; outline-offset: 2px; }
 
-  /* LRK-WH802L */
-  .lrk-panel { background: #eceee9; border: 2px solid #cbd5e1; border-radius: 14px; padding: 10px; }
-  .lrk-head { background: #334155; color: #fff; text-align: center; font-size: 12.5px; font-weight: 800; padding: 4px; border-radius: 6px; margin-bottom: 7px; }
+  /* LRK-WH802L (1:1 真机橙白机身 + 蓝白背光点阵屏) */
+  .lrk-panel { background: #eceee9; border: 3px solid #d94e28; border-radius: 14px; padding: 10px; box-shadow: inset 0 0 0 1px #cbd5e1; }
+  .lrk-head { background: #1f2937; color: #f8fafc; text-align: center; font-size: 12.5px; font-weight: 800; padding: 5px; border-radius: 6px 6px 0 0; margin-bottom: 0; letter-spacing: 0.4px; }
   .lrk-lcd {
-    background: #879678; color: #1b2814; border: 5px solid #475569; border-radius: 7px;
-    min-height: 98px; padding: 7px 9px; font-family: "Consolas", monospace; font-size: 12px; line-height: 1.45;
+    background: #7d8e9b; color: #1b365d; border: 5px solid #1f2937; border-top: 2px solid #1f2937; border-radius: 0 0 7px 7px;
+    min-height: 136px; padding: 6px 8px; font-family: "Consolas", "Courier New", "PingFang SC", monospace; font-size: 11.5px; line-height: 1.42;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
-  .lrk-lcd.on { background: var(--lcd-bg); }
-  .lrk-line.sel { background: #1b2814; color: var(--lcd-bg); padding: 0 4px; border-radius: 2px; }
+  .lrk-lcd.on { background: linear-gradient(180deg, #ddf0ff 0%, #cce6fb 100%); box-shadow: inset 0 0 16px rgba(147,197,253,0.45); }
+  .lrk-lcd.dim { background: linear-gradient(180deg, #b5cad9 0%, #a5bccd 100%); }
+  .lrk-lcd-top { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(30,58,95,0.45); padding-bottom: 2px; margin-bottom: 4px; font-weight: 700; }
+  .lrk-lcd-body { flex: 1; min-height: 68px; }
+  .lrk-lcd-foot { border-top: 1px solid rgba(30,58,95,0.45); padding-top: 2px; margin-top: 4px; font-size: 10.5px; line-height: 1.32; }
+  .lrk-line { display: flex; justify-content: space-between; padding: 0 3px; white-space: pre-wrap; }
+  .lrk-line.sel { background: #3b5984; color: #e8f4ff; border-radius: 2px; font-weight: 700; }
+  .lrk-hint { font-size: 10.5px; color: #1e40af; font-weight: 700; margin-top: 1px; }
   .lrk-warn { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; padding: 4px 8px; background: rgba(220,38,38,0.08); border-radius: 6px; }
   .lrk-deck { display: grid; grid-template-columns: 70px 1fr; gap: 8px; }
   .lrk-pwr { background: rgba(255,255,255,0.65); border: 1px solid #cbd5e1; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 7px 4px; }
@@ -345,11 +352,13 @@
   </nav>
 </div>
 
-<!-- 仅加载站内托管的 three.min.js -->
+<!-- 优先加载本地 self-hosted three.min.js（国内微信零延迟），缺失时自动回退国内/国际 CDN -->
 <script>
 (function loadThree(cb) {
   const urls = [
-    "./libs/three.min.js"
+    "./libs/three.min.js",
+    "https://cdn.staticfile.net/three.js/r128/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
   ];
   let idx = 0;
   function next() {
@@ -371,7 +380,7 @@
 </script>
 
 <script>
-const ALL_SCRIPTS = {"lrk-wh802l": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "外观面板与核心警示", "text": "欢迎学习 LRK-WH802L 沥青无核密度仪标准操作课程。本仪器采用高频电磁场法，无辐射、测量快。请重点记住面板中央的红色警示：测试开始后，绝对不能触摸仪器，也不能将脚或金属物体靠近底座，否则电磁场受扰会导致数据严重失真。", "action": {"type": "highlight", "target": "warning"}, "cam": "closeup_warn", "badge": "红线警示：测试中严禁触碰机身"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "按键布局与电源开关", "text": "面板左下方是带防水罩的船型电源开关，右侧是四乘四薄膜按键矩阵，包含零到九数字键、小数点、上下方向键、计算键、取消键和确认键。日常搬运时，请双手提握左右两侧旋钮或手柄，切勿摔碰底部感应盘。", "action": {"type": "highlight", "target": "keypad"}, "cam": "closeup_keys", "badge": "左侧防水电源开关 · 右侧4×4薄膜按键"}, {"id": "s03", "chapter": 1, "chapter_title": "二、开机自检与标准块核验", "title": "打开电源并完成预热", "text": "下面进入实操演示。首先，将仪器平稳放置在配套的高密度标准块上，按下左下角电源开关开机。屏幕亮起后，仪器会自动进行电量检测与传感器自检，请耐心等待进入主菜单界面。", "action": {"type": "power_on", "surface": "std_block"}, "cam": "overview", "badge": "平稳放置于标准校准块并开机自检"}, {"id": "s04", "chapter": 1, "chapter_title": "二、开机自检与标准块核验", "title": "执行标准块检定", "text": "正式上路测试前，必须先用标准块核对仪器状态。在主菜单中选择标准块检定，按下确认键开始三秒扫描。注意观察，扫描期间手必须完全离开仪器。若实测读数在标准值允许误差范围内，说明仪器状态正常。", "action": {"type": "run_std_check"}, "cam": "closeup_scan", "badge": "标准块 3 秒电磁扫描 · 双手完全撤离"}, {"id": "s05", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "进入参数设置界面", "text": "不同沥青混合料的密度和厚度不同，测量前必须核对并输入准确参数。按向下方向键移动光标至参数设置，然后按确认键进入混合料参数菜单。", "action": {"type": "goto_params"}, "cam": "closeup_lcd", "badge": "进入混合料参数设置菜单"}, {"id": "s06", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入最大理论密度 2.485", "text": "第一项是最大理论密度，这是计算压实度的核心基准。我们以 AC-13 混合料为例，依次按下数字 2、小数点、4、8、5，再按确认键保存。输入错误时，可以随时按取消键清除重输。", "action": {"type": "input_param", "field": "maxDensity", "keys": ["2", ".", "4", "8", "5", "确认"]}, "cam": "closeup_keys", "badge": "逐键输入最大理论密度 2.485 g/cm³"}, {"id": "s07", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入铺层厚度 50 mm", "text": "接下来设置沥青面层的铺层厚度。按向下键选中铺层厚度，依次按下 5 和 0，将厚度设为 50 毫米，按确认键保存。厚度设置直接影响电磁场的有效穿透深度，务必与实际压实厚度一致。", "action": {"type": "input_param", "field": "thickness", "keys": ["5", "0", "确认"]}, "cam": "closeup_keys", "badge": "逐键输入铺层厚度 50 mm"}, {"id": "s08", "chapter": 2, "chapter_title": "三、混合料参数逐键输入", "title": "输入公称最大粒径 13.2 mm", "text": "第三项是公称最大粒径。按向下键选中该项，依次输入 1、3、小数点、2，按确认键保存。至此，混合料基本参数全部设置完成，按取消键返回主菜单。", "action": {"type": "input_param", "field": "aggSize", "keys": ["1", "3", ".", "2", "确认", "取消"]}, "cam": "closeup_keys", "badge": "逐键输入公称最大粒径 13.2 mm"}, {"id": "s09", "chapter": 3, "chapter_title": "四、钻芯标定与修正值反算", "title": "为何需要钻芯标定", "text": "由于不同石料的介电常数存在差异，首次检测某一种新配合比路面时，必须用现场钻芯法实测的毛体积密度来标定无核密度仪。我们移动光标进入钻芯标定菜单。", "action": {"type": "goto_calib"}, "cam": "closeup_lcd", "badge": "进入钻芯标定与偏置修正菜单"}, {"id": "s10", "chapter": 3, "chapter_title": "四、钻芯标定与修正值反算", "title": "输入钻芯密度自动反算偏置", "text": "假设现场钻芯实测密度为 2.380 克每立方厘米，而仪器原始读数为 2.345。我们依次输入 2、小数点、3、8、0 并按确认键，仪器会自动计算出正 0.035 的密度修正偏置并写入系统，后续所有测点都将自动应用该修正值。", "action": {"type": "run_calib", "keys": ["2", ".", "3", "8", "0", "确认", "取消"]}, "cam": "closeup_keys", "badge": "输入钻芯密度 2.380 自动反算 +0.035 偏置"}, {"id": "s11", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "测点清理与规范放置", "text": "回到路面实测环节。依据公路路基路面现场测试规程，先将测点表面清扫干净，确认无明水、无松散浮料。将仪器平稳轻放于第一个测点中心，进入路面测试界面。", "action": {"type": "goto_measure", "surface": "road_dry"}, "cam": "overview", "badge": "清扫干燥路面，放置于第 1 测点"}, {"id": "s12", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "错误示范：测试中触碰仪器", "text": "先看一个课堂上最常见的错误操作。按下确认键开始扫描后，如果手还搭在仪器外壳上，仪器会立刻监测到电磁场异常波动，屏幕弹出干扰告警，本次测量作废。切记：按下确认键后手要马上撤离。", "action": {"type": "measure_touch_error"}, "cam": "closeup_hand", "badge": "错误示范：扫描中误触导致电磁场受扰作废"}, {"id": "s13", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "正确完成第 1 点测量", "text": "现在进行规范操作。按确认键启动测量并立即松手，等待三秒倒计时结束并听到嘀声提示，屏幕稳定显示第 1 点的实测密度、压实度与空隙率。", "action": {"type": "measure_point", "pointIndex": 1}, "cam": "closeup_scan", "badge": "规范操作：按确认后立即撤手完成第 1 点"}, {"id": "s14", "chapter": 4, "chapter_title": "五、五点梅花形实测与防触碰示范", "title": "梅花形布点完成第 2 至第 5 点", "text": "为了消除局部骨料不均带来的误差，单点测试通常采用五点梅花形布点法：以第一点为中心，在其四周约 15 厘米处顺时针依次移动仪器，完成第 2、3、4、5 点的测量。", "action": {"type": "measure_remaining_points"}, "cam": "top_points", "badge": "梅花形布点（间距 15 cm）完成 5 点测量"}, {"id": "s15", "chapter": 5, "chapter_title": "六、一键统计、记录与关机维护", "title": "按下计算键输出五点统计结果", "text": "五点全部测完后，按下左下角的计算键。屏幕将自动汇总五点平均密度、平均压实度、标准差以及是否满足规范要求。请及时将数据抄录到实验记录表中。", "action": {"type": "show_stats"}, "cam": "closeup_lcd", "badge": "按【计算】键输出五点平均压实度"}, {"id": "s16", "chapter": 5, "chapter_title": "六、一键统计、记录与关机维护", "title": "规范关机与日常收纳", "text": "实验结束后，先关闭左下角电源开关，用干布擦拭仪器底部感应盘上的沥青油渍与灰尘，切忌使用汽油等强溶剂擦洗，随后放回防震仪器箱并定期充电。本节教学到此结束，请切换至真机仿真或实操考核开始练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "规范关机、干布擦净底盘并收纳"}], "syd-2801f": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "认识 SYD-2801F 针入度试验器", "text": "欢迎学习上海昌吉 SYD-2801F 沥青针入度试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0604，用于测定道路石油沥青和改性沥青在规定温度、荷载与时间下的针入度，单位为 0.1 毫米。", "action": {"type": "highlight", "target": "panel"}, "cam": "overview", "badge": "SYD-2801F 针入度试验器 · T 0604"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "主要部件与面板按键", "text": "仪器上方是数显位移计和垂直标尺，中间是带玻璃恒温水浴皿的试验台与水准泡，左侧配有鹅颈照明灯。下方控制面板左侧为电源和照明开关，右侧为 5 秒电磁释放定时显示与时间、清零、启动等功能键。", "action": {"type": "highlight", "target": "bath"}, "cam": "overview", "badge": "垂直标尺 · 鹅颈照明 · 玻璃恒温浴皿"}, {"id": "s03", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "调节底座水准泡", "text": "试验前，首先旋转底座调平脚，观察台面前方的圆形水准泡，确保气泡完全居中。若仪器未调平，标准针下落时会与套筒产生偏心摩擦，导致针入度实测值偏小。", "action": {"type": "level_up"}, "cam": "closeup_level", "badge": "旋转底座调平脚使圆形水准泡居中"}, {"id": "s04", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "开机、开灯并核对恒温", "text": "按下左下角电源开关和照明开关。将已在 25 摄氏度恒温水浴中保温 1.5 小时的沥青试样皿移入玻璃平底皿中，确认水面没过试样表面至少 10 毫米，标准组合针总质量为 100 克。", "action": {"type": "power_and_light"}, "cam": "closeup_panel", "badge": "开启电源与照明 · 25℃保温 1.5h / 100g"}, {"id": "s05", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "确认 5 秒定时参数", "text": "常规 25 摄氏度针入度试验的贯入时间为 5.0 秒。检查右侧定时器是否显示 5.0 秒，如需测定 5 摄氏度或特殊试验，可按时间键切换至 60.0 秒。", "action": {"type": "check_time"}, "cam": "closeup_panel", "badge": "核对右侧红色数码管定时 5.0s"}, {"id": "s06", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "慢降对针与位移清零", "text": "这是最关键的一步：借助左侧照明灯，缓慢下调升降架，使标准针针尖刚好与沥青表面上的针尖倒影相切。确认接触无误后，按下位移计清零键，使数显读数归零。", "action": {"type": "align_and_zero"}, "cam": "macro_needle", "badge": "微距特写：针尖刚好与沥青表面倒影相切并清零"}, {"id": "s07", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "完成第 1 点 5 秒贯入", "text": "一切就绪后，按下启动键。电磁离合器释放标准针自由下落 5.0 秒后自动锁紧。读数稳定后，记录第 1 点针入度值，例如 68.5，即 6.85 毫米。", "action": {"type": "run_test", "point": 1}, "cam": "macro_needle", "badge": "电磁释放自由贯入 5.0 秒 · 记录第 1 点"}, {"id": "s08", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "清洗针尖并完成第 2、3 点", "text": "每次测试后必须用蘸有溶剂的软布擦净标准针，重新对针并清零，且每个测点之间以及测点与盛样皿边缘的距离均不得小于 10 毫米。现在依次完成第 2 点与第 3 点测量。", "action": {"type": "run_remaining"}, "cam": "closeup_bath", "badge": "擦净针尖 · 测点间距 ≥10mm 完成第 2、3 点"}, {"id": "s09", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "允许误差判定与取平均值", "text": "同一试样至少平行试验三次。当针入度在 50 至 149 之间时，三次读数的最大值与最小值之差不得大于 4 个单位。满足要求后取三次平均值并修约至整数作为最终结果。", "action": {"type": "show_summary"}, "cam": "closeup_panel", "badge": "3 点极差 ≤4 (0.1mm) 合格并修约至整数"}, {"id": "s10", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "规范关机与标准针保养", "text": "试验完毕后，关闭照明和电源开关，取下标准针擦净沥青并装入保护套管，倒空玻璃浴皿擦干台面。本节教学结束，请切换到真机仿真或实操考核练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "关闭照明与电源 · 擦净标准针装入护套"}], "bm-x5": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "认识 BM-X5 数显摆式仪", "text": "欢迎学习 BM-X5 型智能数字化摆式摩擦系数测定仪操作课程。本仪器依据公路路基路面现场测试规程 T 0964，用于评定潮湿状态下沥青及水泥混凝土路面的抗滑性能，输出摆值 BPN。", "action": {"type": "highlight", "target": "panel"}, "cam": "overview", "badge": "BM-X5 数显摆式摩擦系数测定仪 · T 0964"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "面板功能区划分", "text": "面板左侧为液晶显示屏与上下键，下方设有选择、设置、左右方向、打印、标定、返回和清除键；中间一列为 a、b、c、d 快捷功能键；右侧为数字键盘及查询、绿色启动和确认键。", "action": {"type": "highlight", "target": "keypad"}, "cam": "closeup_panel", "badge": "芥末黄面板：蓝底LCD · a-d键 · 绿色启动键"}, {"id": "s03", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "开机并调节底座水平", "text": "将摆式仪平稳放置于清扫干净的测点路面上，使摆的摆动方向与行车方向一致。旋转底座调平螺丝使水准泡居中，然后打开电源开机进入主界面。", "action": {"type": "level_and_power"}, "cam": "overview", "badge": "摆动方向与行车一致 · 调平水准泡并开机"}, {"id": "s04", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "执行空摆校零（标定）", "text": "正式测试前必须校核零点。将摆臂抬高至不接触路面的高度，挂上右侧释放开关，按下标定键并点击绿色启动键空摆一次，确认屏幕回零读数为 0 BPN。", "action": {"type": "zero_calib"}, "cam": "side_swing", "badge": "抬高摆臂空摆校零 · 确认 0 BPN"}, {"id": "s05", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "校核 126 毫米滑动长度", "text": "将 126 毫米标准标尺紧贴橡胶滑块下方，微调立柱升降手轮，使摆臂左右轻摆时，橡胶片边缘刚好与标尺两端刻线对齐。滑动长度不准是现场误差的最大来源，务必反复核对。", "action": {"type": "check_126"}, "cam": "macro_ruler", "badge": "微距校核：橡胶片边缘对齐 126mm 红刻线"}, {"id": "s06", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "逐键输入路面潮湿温度", "text": "由于橡胶片弹性受温度影响，需将实测摆值换算为标准 20 摄氏度摆值。按下设置键进入温度输入，我们以路面温度 25 摄氏度为例，依次按下数字 2、5，再按确认键保存。", "action": {"type": "set_temp", "keys": ["设置", "2", "5", "确认"]}, "cam": "closeup_panel", "badge": "按【设置】逐键输入路面潮湿温度 25℃"}, {"id": "s07", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "错误示范：未洒水直接摆测", "text": "注意！规范要求测定潮湿路面抗滑值。若忘记洒水直接按下启动键，橡胶片在干燥路面摩阻异常偏高，结果无效。每次摆测前必须用喷壶充分洒水湿润测点。", "action": {"type": "dry_error"}, "cam": "side_swing", "badge": "错误示范：未洒水干燥路面摆测无效"}, {"id": "s08", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "充分洒水并完成第 1 次摆测", "text": "现在向路面充分洒水湿润，将摆臂拉至右侧水平锁止位，按下绿色启动键释放摆臂。摆臂扫过路面后及时接住防止回弹摔伤橡胶片，屏幕自动记录第 1 次摆值。", "action": {"type": "wet_and_swing1"}, "cam": "macro_spray", "badge": "喷壶充分洒水湿润 · 释放摆臂并及时接住"}, {"id": "s09", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "连续完成第 2 至第 5 次摆测", "text": "每次释放前都需补洒少量清水保持湿润，连续完成其余四次测定。仪器自动校验五次摆值的最大值与最小值之差是否不超过 3 个 BPN 单位。", "action": {"type": "swing_remaining"}, "cam": "side_swing", "badge": "补水连测 5 次 · 自动校验极差 ≤3 BPN"}, {"id": "s10", "chapter": 4, "chapter_title": "五、温度修正与数据查询", "title": "查询 BPN20 换算结果与收尾", "text": "五次测试完成后，按下查询键查看平均摆值及 20 摄氏度温度修正值 BPN20。25 摄氏度时修正值为加 2。试验完毕关闭电源，放松调平螺丝，擦净橡胶片装回黄色仪器箱。", "action": {"type": "show_query"}, "cam": "closeup_panel", "badge": "按【查询】输出 20℃ 修正值 BPN20"}], "syd-2806f": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "认识 SYD-2806F 沥青软化点试验器", "text": "欢迎学习上海昌吉 SYD-2806F 沥青软化点试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0606 环球法，测定沥青试样在规定升温速率下受钢球重力软化下坠 25.4 毫米时的温度。", "action": {"type": "highlight", "target": "beaker"}, "cam": "overview", "badge": "SYD-2806F 沥青软化点试验器 · T 0606 环球法"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "烧杯组件与控制面板", "text": "上方为耐热玻璃烧杯、双试样铜环、3.5 克定位钢球、下承板与底部磁力搅拌子。下方控制面板集成实时浴温、升温速率显示，以及电源、介质选择、搅拌、恒温计时和加热启动按键。", "action": {"type": "highlight", "target": "panel"}, "cam": "closeup_beaker", "badge": "高硼硅烧杯 · 双铜环 · 3.5g钢球 · 25.4mm底板"}, {"id": "s03", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开机并选择加热介质", "text": "打开电源开关。预计软化点在 80 摄氏度以下时，选择蒸馏水作为加热介质，起始温度为 5 摄氏度；若为高软化点沥青超过 80 摄氏度，则必须切换为甘油浴，起始温度为 32 摄氏度。", "action": {"type": "power_and_medium"}, "cam": "closeup_panel", "badge": "开机选介质：≤80℃蒸馏水(5℃) / >80℃甘油(32℃)"}, {"id": "s04", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开启磁力搅拌并保温 15 分钟", "text": "将装好沥青试样环与钢球定位环的试样架浸入 5 摄氏度冰水浴中，开启磁力搅拌使浴温均匀，恒温保持 15 分钟。切记：若不开启磁力搅拌，烧杯上下温差大，会导致升温速率失控。", "action": {"type": "stir_and_soak"}, "cam": "closeup_stir", "badge": "开启磁力搅拌 · 恒温水浴保持 15 分钟"}, {"id": "s05", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "启动加热并监控升温速率", "text": "保温结束后，将两颗 3.5 克钢球分别轻放于试样环中央，按下加热启动键。仪器自动控制升温，三分钟后升温速率应稳定维持在每分钟 5.0 正负 0.5 摄氏度范围内。", "action": {"type": "start_heating"}, "cam": "closeup_beaker", "badge": "放球启动加热 · 稳定控温 5.0±0.5℃/min"}, {"id": "s06", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "记录左、右钢球触底温度", "text": "随着水温升高，沥青逐渐软化下坠。注意观察画面中两颗钢球包裹沥青向下伸展，当钢球刚好触及下方 25.4 毫米底板表面时，仪器自动锁定并记录左球温度 T1 与右球温度 T2。", "action": {"type": "wait_balls_drop"}, "cam": "macro_drop", "badge": "微距特写：双球包裹沥青拉丝下坠触及 25.4mm 底板"}, {"id": "s07", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "极差校核与 0.5℃ 修约", "text": "双球全部落底后，核对两次读数之差。水浴试验时两球温差不得超过 1.0 摄氏度，甘油浴不得超过 2.0 摄氏度。合格后取平均值，并按规范准确修约至 0.5 摄氏度作为沥青软化点。", "action": {"type": "show_result"}, "cam": "closeup_panel", "badge": "核对温差 ≤1.0℃ · 取均值修约至 0.5℃"}, {"id": "s08", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "规范关机与清洗保养", "text": "试验结束后，先关闭加热与搅拌，待烧杯冷却后取出试样架，用热刮刀与清洁剂清理铜环和钢球上的残留沥青，最后关闭总电源。本节教学结束，请切换至真机仿真或实操考核练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "关闭加热搅拌 · 冷却清理铜环与钢球"}]};
+const ALL_SCRIPTS = {"lrk-wh802l": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "认识真机外观与防触碰红线", "text": "欢迎学习北京联睿科 LRK-WH802L 沥青无核密度仪真机操作课程。本仪器采用橙白机身配 U 型提手和蓝白背光点阵屏，无辐射、测量快。请牢记面板中央的红色警示：测试开始后绝对不能触摸仪器，也不能将脚或金属物体靠近底座，否则电磁场受扰会导致数据严重失真。", "action": {"type": "highlight", "target": "warning"}, "cam": "closeup_warn", "badge": "红线警示：测试开始后不能触摸仪器!!!"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与安全红线", "title": "开关、按键与充电口检查", "text": "面板左下方是带防水罩的电源开关，右侧是四乘四薄膜按键矩阵，包含数字键、上下方向键、计算键、取消键和确认键。机身橙色底边左侧是圆孔充电口，充电时适配器亮红灯、充满转绿灯；右侧是 USB 数据导出接口。", "action": {"type": "highlight", "target": "keypad"}, "cam": "closeup_keys", "badge": "左侧开关 · 右侧4×4按键 · 底部DC充电口与USB"}, {"id": "s03", "chapter": 1, "chapter_title": "二、开机与系统设置校时", "title": "开机认识原厂主菜单界面", "text": "将左下角电源开关拨至开启位置。蓝白背光屏点亮进入主菜单，包含工程测试、标定模式、数据管理和系统设置四项。右上角显示剩余电量，底部状态栏实时显示当前工程数、曲线数、机身温度和系统时间。", "action": {"type": "power_on"}, "cam": "closeup_lcd", "badge": "原厂主菜单：工程测试 / 标定模式 / 数据管理 / 系统设置"}, {"id": "s04", "chapter": 1, "chapter_title": "二、开机与系统设置校时", "title": "进入系统设置校准日期时间", "text": "如果仪器长期放置导致左下角日期复位为 2000 年，实验前应先按向下键选中系统设置并按确认。系统设置包含时间、语言、背光和 GPS 四项。我们选中时间按确认一键校准为当前日期，方便后续数据归档，随后按取消返回主菜单。", "action": {"type": "sys_sync_time"}, "cam": "closeup_lcd", "badge": "系统设置：时间 / 语言 / 背光 / GPS"}, {"id": "s05", "chapter": 2, "chapter_title": "三、标定模式与新建曲线", "title": "进入标定模式与新建曲线", "text": "首次检测一种新混合料路面时，需要先用钻芯密度建立专属标定曲线。在主菜单按向下键选中标定模式并按确认，再选中新建曲线按确认，屏幕将提示输入曲线名称。", "action": {"type": "goto_calib_new"}, "cam": "closeup_lcd", "badge": "标定模式 → 新建曲线 → 请输入名称"}, {"id": "s06", "chapter": 2, "chapter_title": "三、标定模式与新建曲线", "title": "输入曲线名称并钻芯标定", "text": "我们以 AC-13 为例，依次按下数字 1、3 并按确认。接着输入现场钻芯实测毛体积密度 2380 千克每立方米，按确认后仪器自动与原始读数 2345 对比，计算出正 35 千克每立方米的密度偏置并保存为新曲线，按取消返回主菜单。", "action": {"type": "calib_create_curve"}, "cam": "closeup_keys", "badge": "新建曲线 13 · 输入钻芯密度 2380 kg/m³ 反算偏置"}, {"id": "s07", "chapter": 3, "chapter_title": "四、工程测试与新建工程", "title": "进入工程测试并新建工程", "text": "现在进入核心的工程测试环节。在主菜单选中工程测试按确认，列表首项为新建工程，下方依次列出已有历史工程及其绑定的标准曲线。我们选中新建工程按确认，准备为本次实验建立独立工程记录。", "action": {"type": "goto_proj_new"}, "cam": "closeup_lcd", "badge": "工程测试列表：首项新建工程 · 下方历史工程"}, {"id": "s08", "chapter": 3, "chapter_title": "四、工程测试与新建工程", "title": "输入工程名称 2026", "text": "在工程名称输入界面，依次按下数字 2、0、2、6，然后按确认键进入工程参数设置界面。如果输错数字，可以按取消键清除重新输入。", "action": {"type": "proj_input_name", "keys": ["2", "0", "2", "6", "确认"]}, "cam": "closeup_keys", "badge": "输入工程名称：2026"}, {"id": "s09", "chapter": 3, "chapter_title": "四、工程测试与新建工程", "title": "设置路面类型、厚度与理论密度", "text": "在工程参数页，核对路面类型为 10 至 16 毫米 AC-13 面层；按向下键选中路面厚度，输入 5、0 并按确认设为 50 毫米；再按向下键选中理论密度，输入 2、4、8、5 并按确认设为 2485 千克每立方米，最后保存进入测量模式选择。", "action": {"type": "proj_set_params"}, "cam": "closeup_keys", "badge": "路面类型 AC-13 · 厚度 50mm · 理论密度 2485 kg/m³"}, {"id": "s10", "chapter": 4, "chapter_title": "五、三种测量模式与五点实测", "title": "选择平均测量模式", "text": "进入工程测试模式选择后，屏幕提供连续测量模式、单次测量模式和平均测量模式三种选项。快速普查可用连续测量，而规范压实度验收推荐使用平均测量模式，实现五点梅花形自动统计。我们按向下键选中平均测量模式并按确认。", "action": {"type": "select_avg_mode"}, "cam": "closeup_lcd", "badge": "模式选择：连续测量 / 单次测量 / 平均测量"}, {"id": "s11", "chapter": 4, "chapter_title": "五、三种测量模式与五点实测", "title": "错误示范：扫描中触碰机身", "text": "将仪器平稳轻放在清扫干净、无明水的沥青路面测点上。先看一个常见错误示范：按下确认键开始扫描后，如果手仍搭在仪器上，电磁场受到人体干扰，屏幕会立刻弹出受扰告警，本次数据作废。务必记住，按下确认后手要马上撤离。", "action": {"type": "measure_touch_error"}, "cam": "closeup_hand", "badge": "错误示范：扫描中误触导致电磁场受扰作废"}, {"id": "s12", "chapter": 4, "chapter_title": "五、三种测量模式与五点实测", "title": "规范完成第 1 点测量与读数解读", "text": "现在按规范操作。按确认键启动测量并立即松手，等待三秒扫描完成。屏幕第一行以千克每立方米显示实测密度，括号内依次显示当前点压实度和累计平均压实度，下方同时显示路面类型和路面厚度。", "action": {"type": "measure_point"}, "cam": "closeup_scan", "badge": "规范实测：密度 kg/m³ (单点压实度%, 平均压实度%)"}, {"id": "s13", "chapter": 4, "chapter_title": "五、三种测量模式与五点实测", "title": "梅花形布点完成第 2 至第 5 点", "text": "为了消除骨料局部不均带来的误差，以第 1 点为中心，在四周约 15 厘米处顺时针依次移动仪器，采用五点梅花形布点法完成第 2、3、4、5 点的测量。", "action": {"type": "measure_remaining_points"}, "cam": "top_points", "badge": "梅花形布点（间距 15 cm）完成 5 点测量"}, {"id": "s14", "chapter": 4, "chapter_title": "五、三种测量模式与五点实测", "title": "按计算键汇总五点平均压实度", "text": "五点全部测完后，按下左下角的计算键，屏幕汇总五点平均密度、平均压实度、估算空隙率以及是否满足规范达标要求。请及时抄录至随堂实验记录表。", "action": {"type": "show_stats"}, "cam": "closeup_lcd", "badge": "按【计算】键汇总五点平均密度与压实度"}, {"id": "s15", "chapter": 5, "chapter_title": "六、数据管理与关机维护", "title": "查看历史数据与防误删提醒", "text": "返回主菜单进入数据管理，可以看到查看数据和删除数据两项。在查看数据中可按编号翻阅各工程及对应曲线的实测记录。特别提醒：进入数据删除时切勿误点删除全部工程或删除全部曲线，以免丢失全班实验数据。", "action": {"type": "demo_data_mgmt"}, "cam": "closeup_lcd", "badge": "数据管理：查看数据 [1/17] · 慎用全部删除"}, {"id": "s16", "chapter": 5, "chapter_title": "六、数据管理与关机维护", "title": "规范关机、擦拭与充电维护", "text": "实验结束后，将左下角电源开关拨至关闭位置，用干软布擦净底部金属感应盘上的灰尘和油渍，严禁使用汽油等强溶剂。收纳进仪器箱后请定期充电，看到充电器红灯转绿灯即已充满。请切换至真机仿真或实操考核开始练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "规范关机 · 干布擦净底盘 · 红灯充电绿灯充满"}], "syd-2801f": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "认识 SYD-2801F 针入度试验器", "text": "欢迎学习上海昌吉 SYD-2801F 沥青针入度试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0604，用于测定道路石油沥青和改性沥青在规定温度、荷载与时间下的针入度，单位为 0.1 毫米。", "action": {"type": "highlight", "target": "panel"}, "cam": "overview", "badge": "SYD-2801F 针入度试验器 · T 0604"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "主要部件与面板按键", "text": "仪器上方是数显位移计和垂直标尺，中间是带玻璃恒温水浴皿的试验台与水准泡，左侧配有鹅颈照明灯。下方控制面板左侧为电源和照明开关，右侧为 5 秒电磁释放定时显示与时间、清零、启动等功能键。", "action": {"type": "highlight", "target": "bath"}, "cam": "overview", "badge": "垂直标尺 · 鹅颈照明 · 玻璃恒温浴皿"}, {"id": "s03", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "调节底座水准泡", "text": "试验前，首先旋转底座调平脚，观察台面前方的圆形水准泡，确保气泡完全居中。若仪器未调平，标准针下落时会与套筒产生偏心摩擦，导致针入度实测值偏小。", "action": {"type": "level_up"}, "cam": "closeup_level", "badge": "旋转底座调平脚使圆形水准泡居中"}, {"id": "s04", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "开机、开灯并核对恒温", "text": "按下左下角电源开关和照明开关。将已在 25 摄氏度恒温水浴中保温 1.5 小时的沥青试样皿移入玻璃平底皿中，确认水面没过试样表面至少 10 毫米，标准组合针总质量为 100 克。", "action": {"type": "power_and_light"}, "cam": "closeup_panel", "badge": "开启电源与照明 · 25℃保温 1.5h / 100g"}, {"id": "s05", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "确认 5 秒定时参数", "text": "常规 25 摄氏度针入度试验的贯入时间为 5.0 秒。检查右侧定时器是否显示 5.0 秒，如需测定 5 摄氏度或特殊试验，可按时间键切换至 60.0 秒。", "action": {"type": "check_time"}, "cam": "closeup_panel", "badge": "核对右侧红色数码管定时 5.0s"}, {"id": "s06", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "慢降对针与位移清零", "text": "这是最关键的一步：借助左侧照明灯，缓慢下调升降架，使标准针针尖刚好与沥青表面上的针尖倒影相切。确认接触无误后，按下位移计清零键，使数显读数归零。", "action": {"type": "align_and_zero"}, "cam": "macro_needle", "badge": "微距特写：针尖刚好与沥青表面倒影相切并清零"}, {"id": "s07", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "完成第 1 点 5 秒贯入", "text": "一切就绪后，按下启动键。电磁离合器释放标准针自由下落 5.0 秒后自动锁紧。读数稳定后，记录第 1 点针入度值，例如 68.5，即 6.85 毫米。", "action": {"type": "run_test", "point": 1}, "cam": "macro_needle", "badge": "电磁释放自由贯入 5.0 秒 · 记录第 1 点"}, {"id": "s08", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "清洗针尖并完成第 2、3 点", "text": "每次测试后必须用蘸有溶剂的软布擦净标准针，重新对针并清零，且每个测点之间以及测点与盛样皿边缘的距离均不得小于 10 毫米。现在依次完成第 2 点与第 3 点测量。", "action": {"type": "run_remaining"}, "cam": "closeup_bath", "badge": "擦净针尖 · 测点间距 ≥10mm 完成第 2、3 点"}, {"id": "s09", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "允许误差判定与取平均值", "text": "同一试样至少平行试验三次。当针入度在 50 至 149 之间时，三次读数的最大值与最小值之差不得大于 4 个单位。满足要求后取三次平均值并修约至整数作为最终结果。", "action": {"type": "show_summary"}, "cam": "closeup_panel", "badge": "3 点极差 ≤4 (0.1mm) 合格并修约至整数"}, {"id": "s10", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "规范关机与标准针保养", "text": "试验完毕后，关闭照明和电源开关，取下标准针擦净沥青并装入保护套管，倒空玻璃浴皿擦干台面。本节教学结束，请切换到真机仿真或实操考核练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "关闭照明与电源 · 擦净标准针装入护套"}], "bm-x5": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "认识 BM-X5 数显摆式仪", "text": "欢迎学习 BM-X5 型智能数字化摆式摩擦系数测定仪操作课程。本仪器依据公路路基路面现场测试规程 T 0964，用于评定潮湿状态下沥青及水泥混凝土路面的抗滑性能，输出摆值 BPN。", "action": {"type": "highlight", "target": "panel"}, "cam": "overview", "badge": "BM-X5 数显摆式摩擦系数测定仪 · T 0964"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "面板功能区划分", "text": "面板左侧为液晶显示屏与上下键，下方设有选择、设置、左右方向、打印、标定、返回和清除键；中间一列为 a、b、c、d 快捷功能键；右侧为数字键盘及查询、绿色启动和确认键。", "action": {"type": "highlight", "target": "keypad"}, "cam": "closeup_panel", "badge": "芥末黄面板：蓝底LCD · a-d键 · 绿色启动键"}, {"id": "s03", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "开机并调节底座水平", "text": "将摆式仪平稳放置于清扫干净的测点路面上，使摆的摆动方向与行车方向一致。旋转底座调平螺丝使水准泡居中，然后打开电源开机进入主界面。", "action": {"type": "level_and_power"}, "cam": "overview", "badge": "摆动方向与行车一致 · 调平水准泡并开机"}, {"id": "s04", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "执行空摆校零（标定）", "text": "正式测试前必须校核零点。将摆臂抬高至不接触路面的高度，挂上右侧释放开关，按下标定键并点击绿色启动键空摆一次，确认屏幕回零读数为 0 BPN。", "action": {"type": "zero_calib"}, "cam": "side_swing", "badge": "抬高摆臂空摆校零 · 确认 0 BPN"}, {"id": "s05", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "校核 126 毫米滑动长度", "text": "将 126 毫米标准标尺紧贴橡胶滑块下方，微调立柱升降手轮，使摆臂左右轻摆时，橡胶片边缘刚好与标尺两端刻线对齐。滑动长度不准是现场误差的最大来源，务必反复核对。", "action": {"type": "check_126"}, "cam": "macro_ruler", "badge": "微距校核：橡胶片边缘对齐 126mm 红刻线"}, {"id": "s06", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "逐键输入路面潮湿温度", "text": "由于橡胶片弹性受温度影响，需将实测摆值换算为标准 20 摄氏度摆值。按下设置键进入温度输入，我们以路面温度 25 摄氏度为例，依次按下数字 2、5，再按确认键保存。", "action": {"type": "set_temp", "keys": ["设置", "2", "5", "确认"]}, "cam": "closeup_panel", "badge": "按【设置】逐键输入路面潮湿温度 25℃"}, {"id": "s07", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "错误示范：未洒水直接摆测", "text": "注意！规范要求测定潮湿路面抗滑值。若忘记洒水直接按下启动键，橡胶片在干燥路面摩阻异常偏高，结果无效。每次摆测前必须用喷壶充分洒水湿润测点。", "action": {"type": "dry_error"}, "cam": "side_swing", "badge": "错误示范：未洒水干燥路面摆测无效"}, {"id": "s08", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "充分洒水并完成第 1 次摆测", "text": "现在向路面充分洒水湿润，将摆臂拉至右侧水平锁止位，按下绿色启动键释放摆臂。摆臂扫过路面后及时接住防止回弹摔伤橡胶片，屏幕自动记录第 1 次摆值。", "action": {"type": "wet_and_swing1"}, "cam": "macro_spray", "badge": "喷壶充分洒水湿润 · 释放摆臂并及时接住"}, {"id": "s09", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "连续完成第 2 至第 5 次摆测", "text": "每次释放前都需补洒少量清水保持湿润，连续完成其余四次测定。仪器自动校验五次摆值的最大值与最小值之差是否不超过 3 个 BPN 单位。", "action": {"type": "swing_remaining"}, "cam": "side_swing", "badge": "补水连测 5 次 · 自动校验极差 ≤3 BPN"}, {"id": "s10", "chapter": 4, "chapter_title": "五、温度修正与数据查询", "title": "查询 BPN20 换算结果与收尾", "text": "五次测试完成后，按下查询键查看平均摆值及 20 摄氏度温度修正值 BPN20。25 摄氏度时修正值为加 2。试验完毕关闭电源，放松调平螺丝，擦净橡胶片装回黄色仪器箱。", "action": {"type": "show_query"}, "cam": "closeup_panel", "badge": "按【查询】输出 20℃ 修正值 BPN20"}], "syd-2806f": [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "认识 SYD-2806F 沥青软化点试验器", "text": "欢迎学习上海昌吉 SYD-2806F 沥青软化点试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0606 环球法，测定沥青试样在规定升温速率下受钢球重力软化下坠 25.4 毫米时的温度。", "action": {"type": "highlight", "target": "beaker"}, "cam": "overview", "badge": "SYD-2806F 沥青软化点试验器 · T 0606 环球法"}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "烧杯组件与控制面板", "text": "上方为耐热玻璃烧杯、双试样铜环、3.5 克定位钢球、下承板与底部磁力搅拌子。下方控制面板集成实时浴温、升温速率显示，以及电源、介质选择、搅拌、恒温计时和加热启动按键。", "action": {"type": "highlight", "target": "panel"}, "cam": "closeup_beaker", "badge": "高硼硅烧杯 · 双铜环 · 3.5g钢球 · 25.4mm底板"}, {"id": "s03", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开机并选择加热介质", "text": "打开电源开关。预计软化点在 80 摄氏度以下时，选择蒸馏水作为加热介质，起始温度为 5 摄氏度；若为高软化点沥青超过 80 摄氏度，则必须切换为甘油浴，起始温度为 32 摄氏度。", "action": {"type": "power_and_medium"}, "cam": "closeup_panel", "badge": "开机选介质：≤80℃蒸馏水(5℃) / >80℃甘油(32℃)"}, {"id": "s04", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开启磁力搅拌并保温 15 分钟", "text": "将装好沥青试样环与钢球定位环的试样架浸入 5 摄氏度冰水浴中，开启磁力搅拌使浴温均匀，恒温保持 15 分钟。切记：若不开启磁力搅拌，烧杯上下温差大，会导致升温速率失控。", "action": {"type": "stir_and_soak"}, "cam": "closeup_stir", "badge": "开启磁力搅拌 · 恒温水浴保持 15 分钟"}, {"id": "s05", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "启动加热并监控升温速率", "text": "保温结束后，将两颗 3.5 克钢球分别轻放于试样环中央，按下加热启动键。仪器自动控制升温，三分钟后升温速率应稳定维持在每分钟 5.0 正负 0.5 摄氏度范围内。", "action": {"type": "start_heating"}, "cam": "closeup_beaker", "badge": "放球启动加热 · 稳定控温 5.0±0.5℃/min"}, {"id": "s06", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "记录左、右钢球触底温度", "text": "随着水温升高，沥青逐渐软化下坠。注意观察画面中两颗钢球包裹沥青向下伸展，当钢球刚好触及下方 25.4 毫米底板表面时，仪器自动锁定并记录左球温度 T1 与右球温度 T2。", "action": {"type": "wait_balls_drop"}, "cam": "macro_drop", "badge": "微距特写：双球包裹沥青拉丝下坠触及 25.4mm 底板"}, {"id": "s07", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "极差校核与 0.5℃ 修约", "text": "双球全部落底后，核对两次读数之差。水浴试验时两球温差不得超过 1.0 摄氏度，甘油浴不得超过 2.0 摄氏度。合格后取平均值，并按规范准确修约至 0.5 摄氏度作为沥青软化点。", "action": {"type": "show_result"}, "cam": "closeup_panel", "badge": "核对温差 ≤1.0℃ · 取均值修约至 0.5℃"}, {"id": "s08", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "规范关机与清洗保养", "text": "试验结束后，先关闭加热与搅拌，待烧杯冷却后取出试样架，用热刮刀与清洁剂清理铜环和钢球上的残留沥青，最后关闭总电源。本节教学结束，请切换至真机仿真或实操考核练习。", "action": {"type": "power_off"}, "cam": "overview", "badge": "关闭加热搅拌 · 冷却清理铜环与钢球"}]};
 
 const INST_META = {
   "lrk-wh802l": {
@@ -381,17 +390,17 @@ const INST_META = {
   },
   "syd-2801f": {
     title: "SYD-2801F 针入度试验器",
-    sub: "上海昌吉 · T 0604 历史教案 3D 实训",
+    sub: "上海昌吉 · JTG E20—2011 (T 0604) 3D 实训",
     short: "针入度试验器"
   },
   "bm-x5": {
     title: "BM-X5 数显摆式摩擦系数测定仪",
-    sub: "BM-X5 · 课堂 3D 仿真（非规程认证）",
+    sub: "JTG 3450—2019 (T 0964) · 高精度 3D 实训",
     short: "摆式摩擦仪"
   },
   "syd-2806f": {
     title: "SYD-2806F 沥青软化点试验器",
-    sub: "上海昌吉 · T 0606 环球法历史教案 3D",
+    sub: "上海昌吉 · JTG E20—2011 (T 0606 环球法) 3D",
     short: "软化点试验器"
   }
 };
@@ -446,7 +455,7 @@ const AudioEngine = {
         this._raf = requestAnimationFrame(tick);
       };
       if (this.muted) { runFallback("已静音，正在按自然语速展示同步字幕与 3D 动画。"); return; }
-      const src = `./audio/${inst}/${step.id}.mp3`;
+      const src = `./audio/${inst}/${step.id}.mp3?v=2`;
       let settled = false;
       const finish = () => {
         if (settled) return; settled = true;
@@ -487,11 +496,52 @@ const State = {
   tab: "video",
 
   lrk: {
-    power: false, screen: "off", menuIdx: 0, paramIdx: 0, editing: false, inputBuf: "",
-    surface: "road_dry", params: { maxDensity: 2.485, thickness: 50, aggSize: 13.2, offset: 0.000 },
-    stdResult: null, points: [], scanning: false, scanPct: 0, scanTimer: null,
-    touchFaultCount: 0, handTouch: false, lastKey: "",
-    flags: { stdDone: false, maxDSet: false, thickSet: false, pts3Done: false, statsDone: false }
+    power: false,
+    screen: "off", // off | main | proj_list | proj_new_name | proj_new_params | meas_mode_select | measuring | fault | stats | calib_list | calib_new_name | calib_offset | data_menu | data_view | data_detail | data_del_menu | data_del_confirm | sys_menu | sys_time
+    battery: 52,
+    tempC: 10.8,
+    clockStr: "2000-01-01 00:00:80",
+    clockSynced: false,
+    sysLang: "中文",
+    sysBacklight: "常亮", // 常亮 | 自动 | 关闭
+    sysGPS: "关闭",
+    menuIdx: 0,
+    projIdx: 0,
+    paramIdx: 0,
+    modeIdx: 0,
+    calibIdx: 0,
+    dataMenuIdx: 0,
+    dataViewIdx: 0,
+    dataDelIdx: 0,
+    sysIdx: 0,
+    editing: false,
+    inputBuf: "",
+    surface: "road_dry",
+    measMode: "continuous", // continuous | single | average
+    paveTypes: ["25-35mm(基础层)", "10-16mm(AC-13面层)", "16-25mm(中面层)"],
+    curves: [
+      { id: 1, name: "标准曲线", offset: 0 }
+    ],
+    activeCurveId: 1,
+    projects: [
+      { id: 1, name: "2024", curveName: "标准曲线", paveType: "25-35mm(基础层)", thickness: 45, maxDensity: 2498, points: [{ idx: 1, density: 1806, comp: 72.3 }] },
+      { id: 2, name: "2202", curveName: "标准曲线", paveType: "10-16mm(AC-13面层)", thickness: 50, maxDensity: 2485, points: [{ idx: 1, density: 2392, comp: 96.3 }] },
+      { id: 3, name: "2022221", curveName: "标准曲线", paveType: "10-16mm(AC-13面层)", thickness: 40, maxDensity: 2485, points: [{ idx: 1, density: 2378, comp: 95.7 }] },
+      { id: 4, name: "212", curveName: "标准曲线", paveType: "16-25mm(中面层)", thickness: 60, maxDensity: 2510, points: [{ idx: 1, density: 2425, comp: 96.6 }] },
+      { id: 5, name: "512", curveName: "标准曲线", paveType: "25-35mm(基础层)", thickness: 45, maxDensity: 2498, points: [{ idx: 1, density: 2401, comp: 96.1 }] }
+    ],
+    totalProjCount: 16,
+    activeProj: { id: 16, name: "2024", curveName: "标准曲线", paveType: "25-35mm(基础层)", thickness: 45, maxDensity: 2498, points: [] },
+    draftProj: { name: "", paveIdx: 1, thickness: 50, maxDensity: 2485, curveIdx: 0 },
+    draftCurve: { name: "", offset: 0 },
+    points: [],
+    scanning: false,
+    scanPct: 0,
+    scanTimer: null,
+    touchFaultCount: 0,
+    handTouch: false,
+    toastMsg: "",
+    flags: { timeSynced: false, projSetup: false, avg3Done: false, statsDone: false, dataViewed: false }
   },
   pen: {
     leveled: false, power: false, lamp: false, timeSec: 5.0, timerVal: 5.0,
@@ -664,21 +714,53 @@ const Stage3D = {
     baseRing.position.y = 0.07; baseRing.castShadow = true;
     bodyGroup.add(baseRing);
 
-    const chassis = new THREE.Mesh(
-      new THREE.BoxGeometry(2.15, 0.52, 1.72),
-      new THREE.MeshStandardMaterial({ color: 0xeceee9, roughness: 0.35, metalness: 0.08 })
+    // 真机橙红色金属机箱主体 + 顶部米白色操作面板
+    const orangeBody = new THREE.Mesh(
+      new THREE.BoxGeometry(2.16, 0.48, 1.74),
+      new THREE.MeshStandardMaterial({ color: 0xd94e28, roughness: 0.36, metalness: 0.22 })
     );
-    chassis.position.y = 0.40; chassis.castShadow = true; chassis.receiveShadow = true;
-    bodyGroup.add(chassis);
+    orangeBody.position.y = 0.38; orangeBody.castShadow = true; orangeBody.receiveShadow = true;
+    bodyGroup.add(orangeBody);
 
-    // 左右旋钮手柄
-    const knobGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.18, 24);
-    const knobMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.3, metalness: 0.65 });
+    const topPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(2.12, 0.06, 1.70),
+      new THREE.MeshStandardMaterial({ color: 0xeceee9, roughness: 0.34, metalness: 0.06 })
+    );
+    topPlate.position.y = 0.64; topPlate.castShadow = true; topPlate.receiveShadow = true;
+    bodyGroup.add(topPlate);
+
+    // 底部橙色前侧 DC 充电口(左) 与 USB 接口+双银色螺丝(右)
+    const dcJack = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 0.04, 16),
+      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 })
+    );
+    dcJack.rotation.x = Math.PI / 2; dcJack.position.set(-0.62, 0.44, 0.875);
+    bodyGroup.add(dcJack);
+    const usbPort = new THREE.Mesh(
+      new THREE.BoxGeometry(0.20, 0.06, 0.03),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 })
+    );
+    usbPort.position.set(0.56, 0.44, 0.875);
+    bodyGroup.add(usbPort);
+
+    // 左右白色旋钮 + 白色 U 型提手（微向后倾避免遮挡俯视液晶屏）
+    const handleMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.32, metalness: 0.12 });
+    const knobGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.16, 24);
     [-1.16, 1.16].forEach(x => {
-      const k = new THREE.Mesh(knobGeo, knobMat);
-      k.rotation.z = Math.PI / 2; k.position.set(x, 0.42, 0); k.castShadow = true;
+      const k = new THREE.Mesh(knobGeo, handleMat);
+      k.rotation.z = Math.PI / 2; k.position.set(x, 0.42, -0.05); k.castShadow = true;
       bodyGroup.add(k);
     });
+    const handleGroup = new THREE.Group();
+    handleGroup.position.set(0, 0.42, -0.05);
+    handleGroup.rotation.x = -0.62;
+    [-1.18, 1.18].forEach(x => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.18, 0.16), handleMat);
+      arm.position.set(x, 0.56, 0); arm.castShadow = true; handleGroup.add(arm);
+    });
+    const crossBar = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.11, 0.18), handleMat);
+    crossBar.position.set(0, 1.14, 0); crossBar.castShadow = true; handleGroup.add(crossBar);
+    bodyGroup.add(handleGroup);
 
     // 顶部面板：深灰标题条 + 绿底实时 LCD 贴图
     const headerBar = new THREE.Mesh(
@@ -1063,44 +1145,114 @@ const Stage3D = {
 
   updateLiveDisplays() {
     if (!this.ready) return;
-    // 1. LRK 3D LCD
+    // 1. LRK 3D LCD (1:1 真机蓝白背光点阵屏)
     const l = this.lcdTex.lrk;
     if (l) {
       const s = State.lrk;
-      l.ctx.fillStyle = s.power ? "#a7b98f" : "#6f7d62";
-      l.ctx.fillRect(0, 0, 384, 200);
-      l.ctx.fillStyle = "#1b2814";
-      l.ctx.font = "bold 20px monospace";
+      const ctx = l.ctx;
+      ctx.fillStyle = !s.power ? "#7d8e9b" : (s.sysBacklight === "关闭" ? "#adc2d1" : "#d8ecfc");
+      ctx.fillRect(0, 0, 384, 200);
+      ctx.fillStyle = "#1b365d";
       if (!s.power) {
-        l.ctx.fillText("POWER OFF", 125, 108);
+        ctx.font = "bold 22px monospace";
+        ctx.fillText("POWER OFF", 124, 108);
       } else {
-        l.ctx.fillText("LRK-WH802L  BAT:94%", 14, 30);
-        l.ctx.fillRect(14, 38, 356, 2);
-        l.ctx.font = "bold 22px monospace";
+        const titleMap = {
+          main: "主菜单", proj_list: "工程测试", proj_new_name: "新建工程", proj_new_params: "工程参数",
+          meas_mode_select: "工程测试", measuring: s.measMode === "continuous" ? "连续测量" : (s.measMode === "single" ? "单次测量" : "平均测量"),
+          fault: "干扰告警", stats: "统计结果", calib_list: "标定模式", calib_new_name: "新建曲线",
+          calib_offset: "曲线标定", data_menu: "数据管理", data_view: `查看数据 [${s.dataViewIdx+1}/${s.totalProjCount}]`,
+          data_detail: "数据详情", data_del_menu: "数据删除", data_del_confirm: "确认删除",
+          sys_menu: "系统设置", sys_time: "时间设置"
+        };
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(titleMap[s.screen] || "主菜单", 12, 24);
+        ctx.fillText(`${s.battery}%`, 332, 24);
+        ctx.fillRect(10, 30, 364, 1.5);
+
+        const drawRow = (txt, idx, sel) => {
+          const y = 52 + idx * 24;
+          if (sel) {
+            ctx.fillStyle = "#3b5984";
+            ctx.fillRect(12, y - 16, 360, 20);
+            ctx.fillStyle = "#e8f4ff";
+          } else {
+            ctx.fillStyle = "#1b365d";
+          }
+          ctx.font = "bold 16px sans-serif";
+          ctx.fillText(txt, 18, y, 348);
+          ctx.fillStyle = "#1b365d";
+        };
+
         if (s.screen === "fault") {
-          l.ctx.fillStyle = "#991b1b";
-          l.ctx.fillText("!! TOUCH FAULT !!", 72, 96);
-          l.ctx.fillText("DATA INVALID", 104, 134);
+          ctx.fillStyle = "#b91c1c"; ctx.font = "bold 20px sans-serif";
+          ctx.fillText("!! 测试中触碰仪器告警 !!", 58, 86);
+          ctx.fillText("电磁场受扰 数据作废", 82, 118);
         } else if (s.scanning) {
-          l.ctx.fillText(`SCANNING... ${s.scanPct}%`, 72, 98);
-          l.ctx.strokeRect(34, 124, 316, 22);
-          l.ctx.fillRect(36, 126, 3.12 * s.scanPct, 18);
-        } else if (s.screen === "params") {
-          l.ctx.fillText(`MAX_D: ${s.params.maxDensity.toFixed(3)}`, 22, 78);
-          l.ctx.fillText(`THICK: ${s.params.thickness} mm`, 22, 114);
-          l.ctx.fillText(`AGG  : ${s.params.aggSize.toFixed(1)} mm`, 22, 150);
-        } else if (s.screen === "measure" && s.points.length) {
+          ctx.font = "bold 18px sans-serif";
+          ctx.fillText(`正在测量... ${s.scanPct}% 请勿触摸!`, 46, 82);
+          ctx.strokeStyle = "#1b365d"; ctx.strokeRect(36, 98, 312, 20);
+          ctx.fillRect(38, 100, 3.08 * s.scanPct, 16);
+        } else if (s.screen === "main") {
+          ["工程测试", "标定模式", "数据管理", "系统设置"].forEach((t, i) => drawRow(t, i, i === s.menuIdx));
+        } else if (s.screen === "proj_list" || s.screen === "calib_list") {
+          const rows = s.screen === "proj_list" ? ["新建工程", ...s.projects.map((p,i)=>`[${String(i+1).padStart(3,"0")}]${p.name}  [${p.curveName}]`)] : ["新建曲线", ...s.curves.map(c=>`${c.name}  ${c.offset>=0?"+":""}${c.offset} kg/m3`)];
+          const selected = s.screen === "proj_list" ? s.projIdx : s.calibIdx;
+          const start = Math.max(0, selected-3);
+          rows.slice(start,start+4).forEach((t,i)=>drawRow(t,i,i+start===selected));
+        } else if (s.screen === "proj_new_params") {
+          const p=s.draftProj, val=(i,x)=>s.paramIdx===i&&s.editing?s.inputBuf+"_":x;
+          const rows=[`路面类型: ${s.paveTypes[p.paveIdx]}`,`路面厚度: ${val(1,p.thickness)} mm`,`理论密度: ${val(2,p.maxDensity)} kg/m3`,`曲线: ${(s.curves[p.curveIdx]||s.curves[0]).name}`,"保存并进入测量模式"];
+          const start=Math.max(0,s.paramIdx-3);
+          rows.slice(start,start+4).forEach((t,i)=>drawRow(t,i,i+start===s.paramIdx));
+        } else if (s.screen === "calib_offset") {
+          [`曲线: ${s.draftCurve.name}`,"原始读数: 2345 kg/m3",`钻芯密度: ${s.inputBuf||"____"} kg/m3`].forEach((t,i)=>drawRow(t,i,false));
+        } else if (s.screen === "sys_time") {
+          [s.clockStr,"确认: 同步当前时间","取消: 返回"].forEach((t,i)=>drawRow(t,i,false));
+        } else if (s.screen === "data_view") {
+          const start=Math.max(0,s.dataViewIdx-3);
+          s.projects.slice(start,start+4).forEach((p,i)=>drawRow(`[${String(i+start+1).padStart(3,"0")}]${p.name}  [${p.curveName}]`,i,i+start===s.dataViewIdx));
+        } else if (s.screen === "data_detail") {
+          const p=s.projects[s.dataViewIdx]||s.activeProj, n=(p.points||[]).length, avg=n?Math.round(p.points.reduce((a,b)=>a+b.density,0)/n):0;
+          [`工程: ${p.name} [${p.curveName}]`,`记录: ${n} 点`,`均值: ${avg} kg/m3`].forEach((t,i)=>drawRow(t,i,false));
+        } else if (s.screen === "data_del_confirm") {
+          ["确认执行删除操作？","教学保护: 不删除真实数据","确认/取消"].forEach((t,i)=>drawRow(t,i,false));
+        } else if (s.screen === "meas_mode_select") {
+          ["连续测量模式", "单次测量模式", "平均测量模式"].forEach((t, i) => drawRow(t, i, i === s.modeIdx));
+        } else if (s.screen === "measuring") {
           const pt = s.points[s.points.length - 1];
-          l.ctx.fillText(`PT ${pt.idx}/5: ${pt.density.toFixed(3)} g/cm3`, 20, 92);
-          l.ctx.fillText(`COMP : ${pt.comp.toFixed(1)} %`, 20, 134);
+          const avgK = s.points.length ? (s.points.reduce((a,b)=>a+b.comp,0)/s.points.length).toFixed(1) : "0.0";
+          ctx.font = "bold 16px monospace";
+          ctx.fillText(pt ? `密度:${pt.density} kg/m3 (${pt.comp.toFixed(1)}%,${avgK}%)` : `密度: ---- kg/m3 (按确认测试)`, 12, 64);
+          ctx.fillText(`路面类型:${s.activeProj.paveType}`, 12, 92);
+          ctx.fillText(`路面厚度: ${s.activeProj.thickness}mm   点数:${s.points.length}/5`, 12, 120);
         } else if (s.screen === "stats" && s.points.length) {
-          const avg = s.points.reduce((a,b)=>a+b.density,0)/s.points.length;
-          l.ctx.fillText(`AVG D: ${avg.toFixed(3)} g/cm3`, 20, 92);
-          l.ctx.fillText(`AVG K: ${((avg/s.params.maxDensity)*100).toFixed(1)} %`, 20, 134);
+          const avgD = Math.round(s.points.reduce((a,b)=>a+b.density,0)/s.points.length);
+          const avgK = (avgD / s.activeProj.maxDensity * 100).toFixed(1);
+          ctx.font = "bold 17px monospace";
+          ctx.fillText(`统计点数: ${s.points.length} 点`, 16, 64);
+          ctx.fillText(`平均密度: ${avgD} kg/m3`, 16, 92);
+          ctx.fillText(`平均压实度: ${avgK}%`, 16, 120);
+        } else if (s.screen === "calib_new_name" || s.screen === "proj_new_name") {
+          ctx.font = "bold 19px sans-serif";
+          ctx.fillText(`名称  ${s.inputBuf || "_"}`, 38, 92);
+        } else if (s.screen === "sys_menu") {
+          ["时间", "语言", "背光", "GPS"].forEach((t, i) => drawRow(t, i, i === s.sysIdx));
+        } else if (s.screen === "data_menu") {
+          ["查看数据", "删除数据"].forEach((t, i) => drawRow(t, i, i === s.dataMenuIdx));
+        } else if (s.screen === "data_del_menu") {
+          ["删除全部工程", "删除全部曲线", "在列表中删除工程", "在列表中删除曲线"].forEach((t, i) => drawRow(t, i, i === s.dataDelIdx));
         } else {
-          l.ctx.fillText("READY / MENU", 22, 92);
-          l.ctx.fillText(`OFFSET: ${s.params.offset>=0?"+":""}${s.params.offset.toFixed(3)}`, 22, 134);
+          ctx.font = "bold 16px sans-serif";
+          ctx.fillText(titleMap[s.screen] || "就绪", 18, 86);
         }
+
+        // 底部真机常驻状态栏
+        ctx.fillStyle = "#1b365d";
+        ctx.fillRect(10, 146, 364, 1.5);
+        ctx.font = "bold 14px monospace";
+        ctx.fillText(`工程:${s.totalProjCount}  曲线:${s.curves.length}  温度:${s.tempC.toFixed(1)}℃`, 12, 166);
+        ctx.fillText(`[${s.clockStr}]`, 12, 186);
       }
       l.tex.needsUpdate = true;
     }
@@ -1367,13 +1519,25 @@ window.__initRoadLab3D = () => Stage3D.init();
 
 /* ==================== 四台仪器操作逻辑 ==================== */
 const Actions = {
-  // --- LRK-WH802L ---
+  // --- LRK-WH802L (1:1 真机固件状态机) ---
+  lrkSyncClock() {
+    const s = State.lrk;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    s.clockStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    s.clockSynced = true;
+    s.flags.timeSynced = true;
+  },
   lrkPower(force) {
     const s = State.lrk;
     s.power = typeof force === "boolean" ? force : !s.power;
     AudioEngine.beep(s.power ? 1046 : 440, 0.09);
-    if (!s.power) { clearInterval(s.scanTimer); s.scanning = false; s.handTouch = false; s.screen = "off"; }
-    else { s.screen = "menu"; s.menuIdx = 0; s.editing = false; s.inputBuf = ""; }
+    if (!s.power) {
+      clearInterval(s.scanTimer);
+      s.scanning = false; s.handTouch = false; s.screen = "off"; s.toastMsg = "";
+    } else {
+      s.screen = "main"; s.menuIdx = 0; s.editing = false; s.inputBuf = ""; s.toastMsg = "";
+    }
     UI.renderHardware(); Stage3D.updateLiveDisplays();
   },
   lrkTouchFault() {
@@ -1386,10 +1550,10 @@ const Actions = {
     UI.setCallout("⚠ 警告：扫描中触碰仪器，电磁场受扰数据作废！");
     UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
   },
-  lrkStartScan(mode, onDone) {
+  lrkStartScan(onDone) {
     const s = State.lrk;
     if (s.scanning) return;
-    s.scanning = true; s.handTouch = false; s.scanPct = 0;
+    s.scanning = true; s.handTouch = false; s.scanPct = 0; s.toastMsg = "";
     AudioEngine.beep(980, 0.08);
     Stage3D.setCamera("closeup_scan");
     UI.setCallout("电磁场扫描中（3秒）… 请保持双手完全离开仪器！");
@@ -1398,29 +1562,26 @@ const Actions = {
     let elapsed = 0;
     s.scanTimer = setInterval(() => {
       elapsed += 120;
-      s.scanPct = Math.min(100, Math.round((elapsed / 3000) * 100));
+      s.scanPct = Math.min(100, Math.round((elapsed / 2160) * 100));
       UI.renderHardware(); Stage3D.updateLiveDisplays();
-      if (elapsed >= 3000) {
+      if (elapsed >= 2160) {
         clearInterval(s.scanTimer);
         s.scanning = false;
         AudioEngine.beep(1320, 0.13);
-        if (mode === "std") {
-          const d = s.surface === "std_block" ? 2.351 : 2.192;
-          s.stdResult = { val: d, pass: Math.abs(d - 2.350) <= 0.015 };
-          if (s.stdResult.pass) s.flags.stdDone = true;
-        } else {
-          let base = 2.355;
-          if (s.surface === "road_wet") base = 2.462;
-          else if (s.surface === "road_loose") base = 2.248;
-          else if (s.surface === "std_block") base = 2.350;
-          const jitter = ((s.points.length * 7) % 11 - 5) * 0.002;
-          const density = +(base + s.params.offset + jitter).toFixed(3);
-          const comp = +((density / s.params.maxDensity) * 100).toFixed(1);
-          const voids = +(100 - comp).toFixed(1);
-          if (s.points.length >= 5) s.points = [];
-          s.points.push({ idx: s.points.length + 1, density, comp, voids });
-          if (s.points.length >= 3) s.flags.pts3Done = true;
-        }
+        const curCurve = s.curves.find(c => c.id === s.activeCurveId) || s.curves[0];
+        let base = 2358;
+        if (s.surface === "road_wet") base = 2468;
+        else if (s.surface === "road_loose") base = 2245;
+        else if (s.surface === "std_block") base = 2350;
+        const jitter = ((s.points.length * 7) % 11 - 5) * 2;
+        const density = Math.round(base + (curCurve ? curCurve.offset : 0) + jitter);
+        const comp = +((density / s.activeProj.maxDensity) * 100).toFixed(1);
+        const voids = +(100 - comp).toFixed(1);
+        if (s.measMode === "average" && s.points.length >= 5) s.points = [];
+        if (s.measMode === "single" && s.points.length >= 20) s.points = [];
+        s.points.push({ idx: s.points.length + 1, density, comp, voids });
+        s.activeProj.points = [...s.points];
+        if (s.measMode === "average" && s.points.length >= 3) s.flags.avg3Done = true;
         UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
         if (onDone) onDone();
       }
@@ -1435,56 +1596,169 @@ const Actions = {
       km.position.y = 0.658; setTimeout(() => km.position.y = 0.675, 130);
     }
     if (s.scanning) { this.lrkTouchFault(); return; }
+    s.toastMsg = "";
+
     if (s.screen === "fault") {
-      if (k === "确认" || k === "取消") { s.handTouch = false; s.screen = "measure"; }
+      if (k === "确认" || k === "取消") { s.handTouch = false; s.screen = "measuring"; }
       UI.renderHardware(); Stage3D.updateLiveDisplays(); return;
     }
-    if (k === "计算") {
+
+    if (k === "计算" && (s.screen === "measuring" || s.screen === "stats")) {
       s.screen = "stats";
       if (s.points.length >= 3) s.flags.statsDone = true;
       UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays(); return;
     }
-    if (s.screen === "menu") {
+
+    if (s.screen === "main") {
       if (k === "↑") s.menuIdx = (s.menuIdx + 3) % 4;
       else if (k === "↓") s.menuIdx = (s.menuIdx + 1) % 4;
-      else if (k === "确认") { s.screen = ["measure","params","std","calib"][s.menuIdx]; s.editing = false; s.inputBuf = ""; }
-    } else if (s.screen === "std") {
-      if (k === "确认") this.lrkStartScan("std");
-      else if (k === "取消") s.screen = "menu";
-    } else if (s.screen === "measure") {
-      if (k === "确认") this.lrkStartScan("measure");
-      else if (k === "取消") s.screen = "menu";
-    } else if (s.screen === "stats") {
-      if (k === "确认" || k === "取消") s.screen = "menu";
-    } else if (s.screen === "params") {
-      if (/^[0-9.]$/.test(k)) {
-        if (!s.editing) { s.editing = true; s.inputBuf = ""; }
-        if (k === "." && s.inputBuf.includes(".")) return;
-        if (s.inputBuf.length < 6) s.inputBuf += k;
-      } else if (k === "↑" && !s.editing) s.paramIdx = (s.paramIdx + 2) % 3;
-      else if (k === "↓" && !s.editing) s.paramIdx = (s.paramIdx + 1) % 3;
-      else if (k === "取消") { if (s.editing) { s.editing = false; s.inputBuf = ""; } else s.screen = "menu"; }
       else if (k === "确认") {
-        if (s.editing && s.inputBuf) {
-          const v = parseFloat(s.inputBuf);
-          if (!isNaN(v) && v > 0) {
-            if (s.paramIdx === 0) { s.params.maxDensity = +v.toFixed(3); if (Math.abs(s.params.maxDensity - 2.512) < 0.001) s.flags.maxDSet = true; }
-            else if (s.paramIdx === 1) { s.params.thickness = Math.round(v); if (s.params.thickness === 40) s.flags.thickSet = true; }
-            else if (s.paramIdx === 2) s.params.aggSize = +v.toFixed(1);
-          }
-          s.editing = false; s.inputBuf = "";
-        } else { s.editing = true; s.inputBuf = ""; }
+        const targets = ["proj_list", "calib_list", "data_menu", "sys_menu"];
+        s.screen = targets[s.menuIdx];
+        s.editing = false; s.inputBuf = "";
       }
-    } else if (s.screen === "calib") {
-      if (/^[0-9.]$/.test(k)) {
-        if (k === "." && s.inputBuf.includes(".")) return;
-        if (s.inputBuf.length < 6) s.inputBuf += k;
-      } else if (k === "取消") { if (s.inputBuf) s.inputBuf = ""; else s.screen = "menu"; }
+    } else if (s.screen === "proj_list") {
+      const totalRows = s.projects.length + 1;
+      if (k === "↑") s.projIdx = (s.projIdx + totalRows - 1) % totalRows;
+      else if (k === "↓") s.projIdx = (s.projIdx + 1) % totalRows;
+      else if (k === "取消") s.screen = "main";
+      else if (k === "确认") {
+        if (s.projIdx === 0) {
+          s.draftProj = { name: "", paveIdx: 1, thickness: 50, maxDensity: 2485, curveIdx: s.curves.length - 1 };
+          s.inputBuf = ""; s.screen = "proj_new_name";
+        } else {
+          const p = s.projects[s.projIdx - 1];
+          s.activeProj = p; s.points = (p.points || []).map(pt => ({...pt, voids: pt.voids ?? +(100 - pt.comp).toFixed(1)}));
+          s.modeIdx = 0; s.screen = "meas_mode_select";
+        }
+      }
+    } else if (s.screen === "proj_new_name") {
+      if (/^[0-9]$/.test(k)) { if (s.inputBuf.length < 8) s.inputBuf += k; }
+      else if (k === "取消") { if (s.inputBuf) s.inputBuf = ""; else s.screen = "proj_list"; }
+      else if (k === "确认") {
+        s.draftProj.name = s.inputBuf || String(2026);
+        s.inputBuf = ""; s.editing = false; s.paramIdx = 0; s.screen = "proj_new_params";
+      }
+    } else if (s.screen === "proj_new_params") {
+      if (/^[0-9]$/.test(k) && (s.paramIdx === 1 || s.paramIdx === 2)) {
+        if (!s.editing) { s.editing = true; s.inputBuf = ""; }
+        if (s.inputBuf.length < 5) s.inputBuf += k;
+      } else if (k === "↑" && !s.editing) s.paramIdx = (s.paramIdx + 4) % 5;
+      else if (k === "↓" && !s.editing) s.paramIdx = (s.paramIdx + 1) % 5;
+      else if (k === "取消") { if (s.editing) { s.editing = false; s.inputBuf = ""; } else s.screen = "proj_list"; }
+      else if (k === "确认") {
+        if (s.paramIdx === 0) s.draftProj.paveIdx = (s.draftProj.paveIdx + 1) % s.paveTypes.length;
+        else if (s.paramIdx === 1) {
+          if (s.editing && s.inputBuf) { const v = parseInt(s.inputBuf, 10); if (v >= 15 && v <= 200) s.draftProj.thickness = v; s.editing = false; s.inputBuf = ""; }
+          else { s.editing = true; s.inputBuf = ""; }
+        } else if (s.paramIdx === 2) {
+          if (s.editing && s.inputBuf) { const v = parseInt(s.inputBuf, 10); if (v >= 1500 && v <= 3000) s.draftProj.maxDensity = v; s.editing = false; s.inputBuf = ""; }
+          else { s.editing = true; s.inputBuf = ""; }
+        } else if (s.paramIdx === 3) {
+          s.draftProj.curveIdx = (s.draftProj.curveIdx + 1) % s.curves.length;
+        } else if (s.paramIdx === 4) {
+          const curve = s.curves[s.draftProj.curveIdx] || s.curves[0];
+          const np = {
+            id: s.projects.length + 1,
+            name: s.draftProj.name,
+            curveName: curve.name,
+            paveType: s.paveTypes[s.draftProj.paveIdx],
+            thickness: s.draftProj.thickness,
+            maxDensity: s.draftProj.maxDensity,
+            points: []
+          };
+          s.projects.unshift(np);
+          s.totalProjCount += 1;
+          s.activeProj = np;
+          s.activeCurveId = curve.id;
+          s.points = [];
+          if (np.thickness === 40 && np.maxDensity === 2512) s.flags.projSetup = true;
+          s.modeIdx = 2;
+          s.screen = "meas_mode_select";
+        }
+      }
+    } else if (s.screen === "meas_mode_select") {
+      if (k === "↑") s.modeIdx = (s.modeIdx + 2) % 3;
+      else if (k === "↓") s.modeIdx = (s.modeIdx + 1) % 3;
+      else if (k === "取消") s.screen = "proj_list";
+      else if (k === "确认") {
+        s.measMode = ["continuous", "single", "average"][s.modeIdx];
+        s.screen = "measuring";
+      }
+    } else if (s.screen === "measuring") {
+      if (k === "确认") this.lrkStartScan();
+      else if (k === "取消") s.screen = "meas_mode_select";
+    } else if (s.screen === "stats") {
+      if (k === "取消" || k === "确认") s.screen = "measuring";
+    } else if (s.screen === "calib_list") {
+      const total = s.curves.length + 1;
+      if (k === "↑") s.calibIdx = (s.calibIdx + total - 1) % total;
+      else if (k === "↓") s.calibIdx = (s.calibIdx + 1) % total;
+      else if (k === "取消") s.screen = "main";
+      else if (k === "确认") {
+        if (s.calibIdx === 0) { s.inputBuf = ""; s.screen = "calib_new_name"; }
+        else { s.activeCurveId = s.curves[s.calibIdx - 1].id; s.toastMsg = `已切换至 ${s.curves[s.calibIdx - 1].name}`; }
+      }
+    } else if (s.screen === "calib_new_name") {
+      if (/^[0-9]$/.test(k)) { if (s.inputBuf.length < 8) s.inputBuf += k; }
+      else if (k === "取消") { if (s.inputBuf) s.inputBuf = ""; else s.screen = "calib_list"; }
+      else if (k === "确认") {
+        s.draftCurve = { name: s.inputBuf ? `曲线${s.inputBuf}` : `曲线${s.curves.length + 1}`, offset: 0 };
+        s.inputBuf = ""; s.screen = "calib_offset";
+      }
+    } else if (s.screen === "calib_offset") {
+      if (/^[0-9]$/.test(k)) { if (s.inputBuf.length < 4) s.inputBuf += k; }
+      else if (k === "取消") { if (s.inputBuf) s.inputBuf = ""; else s.screen = "calib_list"; }
       else if (k === "确认" && s.inputBuf) {
-        const c = parseFloat(s.inputBuf);
-        if (!isNaN(c) && c > 1.5 && c < 3.0) s.params.offset = +(c - 2.345).toFixed(3);
-        s.inputBuf = "";
+        const core = parseInt(s.inputBuf, 10);
+        if (core >= 1800 && core <= 2800) {
+          const offset = core - 2345;
+          const nc = { id: s.curves.length + 1, name: s.draftCurve.name, offset };
+          s.curves.push(nc);
+          s.activeCurveId = nc.id;
+          s.toastMsg = `已保存 ${nc.name} (偏置 ${offset >= 0 ? "+" : ""}${offset} kg/m3)`;
+          s.inputBuf = ""; s.screen = "calib_list";
+        }
       }
+    } else if (s.screen === "data_menu") {
+      if (k === "↑" || k === "↓") s.dataMenuIdx = (s.dataMenuIdx + 1) % 2;
+      else if (k === "取消") s.screen = "main";
+      else if (k === "确认") {
+        if (s.dataMenuIdx === 0) { s.dataViewIdx = 0; s.flags.dataViewed = true; s.screen = "data_view"; }
+        else { s.dataDelIdx = 0; s.screen = "data_del_menu"; }
+      }
+    } else if (s.screen === "data_view") {
+      const n = s.projects.length;
+      if (k === "↑" && n) s.dataViewIdx = (s.dataViewIdx + n - 1) % n;
+      else if (k === "↓" && n) s.dataViewIdx = (s.dataViewIdx + 1) % n;
+      else if (k === "取消") s.screen = "data_menu";
+      else if (k === "确认" && n) s.screen = "data_detail";
+    } else if (s.screen === "data_detail") {
+      if (k === "取消" || k === "确认") s.screen = "data_view";
+    } else if (s.screen === "data_del_menu") {
+      if (k === "↑") s.dataDelIdx = (s.dataDelIdx + 3) % 4;
+      else if (k === "↓") s.dataDelIdx = (s.dataDelIdx + 1) % 4;
+      else if (k === "取消") s.screen = "data_menu";
+      else if (k === "确认") s.screen = "data_del_confirm";
+    } else if (s.screen === "data_del_confirm") {
+      if (k === "取消") s.screen = "data_del_menu";
+      else if (k === "确认") {
+        s.toastMsg = "教学保护：已拦截危险删除，避免丢失全班记录";
+        s.screen = "data_del_menu";
+      }
+    } else if (s.screen === "sys_menu") {
+      if (k === "↑") s.sysIdx = (s.sysIdx + 3) % 4;
+      else if (k === "↓") s.sysIdx = (s.sysIdx + 1) % 4;
+      else if (k === "取消") s.screen = "main";
+      else if (k === "确认") {
+        if (s.sysIdx === 0) s.screen = "sys_time";
+        else if (s.sysIdx === 1) s.sysLang = s.sysLang === "中文" ? "English" : "中文";
+        else if (s.sysIdx === 2) s.sysBacklight = s.sysBacklight === "常亮" ? "自动" : (s.sysBacklight === "自动" ? "关闭" : "常亮");
+        else if (s.sysIdx === 3) s.sysGPS = s.sysGPS === "关闭" ? "开启" : "关闭";
+      }
+    } else if (s.screen === "sys_time") {
+      if (k === "确认") { this.lrkSyncClock(); s.toastMsg = "系统时间已校准为当前时间"; s.screen = "sys_menu"; }
+      else if (k === "取消") s.screen = "sys_menu";
     }
     UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
   },
@@ -1563,7 +1837,7 @@ const Actions = {
         UI.renderHardware(); UI.renderExam(); Stage3D.updateLiveDisplays();
         if (onDone) onDone();
       }
-    }, s.timeSec * 1000 / 18);
+    }, 110);
   },
 
   // --- BM-X5 ---
@@ -1697,18 +1971,66 @@ const Player = {
 
     if (inst === "lrk-wh802l") {
       const s = State.lrk;
-      if (act.type === "power_on") { s.surface = act.surface || "std_block"; Actions.lrkPower(true); }
-      else if (act.type === "run_std_check") { s.surface = "std_block"; s.screen = "menu"; s.menuIdx = 2; UI.renderHardware(); await tapLRK("确认", 320); await new Promise(r => Actions.lrkStartScan("std", r)); }
-      else if (act.type === "goto_params") { s.screen = "menu"; s.menuIdx = 1; UI.renderHardware(); await tapLRK("确认", 320); }
-      else if (act.type === "input_param") { s.screen = "params"; s.paramIdx = act.field === "maxDensity" ? 0 : act.field === "thickness" ? 1 : 2; s.editing = false; UI.renderHardware(); for (const k of act.keys) await tapLRK(k, 320); }
-      else if (act.type === "goto_calib") { s.screen = "menu"; s.menuIdx = 3; UI.renderHardware(); await tapLRK("确认", 320); }
-      else if (act.type === "run_calib") { s.screen = "calib"; s.inputBuf = ""; UI.renderHardware(); for (const k of act.keys) await tapLRK(k, 320); }
-      else if (act.type === "goto_measure") { s.surface = "road_dry"; s.points = []; s.screen = "menu"; s.menuIdx = 0; UI.renderHardware(); await tapLRK("确认", 320); }
-      else if (act.type === "measure_touch_error") { s.screen = "measure"; Actions.lrkStartScan("measure"); await this.sleep(900); if (this.runId === myRun) Actions.lrkTouchFault(); }
-      else if (act.type === "measure_point") { s.handTouch = false; s.screen = "measure"; await new Promise(r => Actions.lrkStartScan("measure", r)); }
-      else if (act.type === "measure_remaining_points") { s.screen = "measure"; while (s.points.length < 5 && this.runId === myRun) { await new Promise(r => Actions.lrkStartScan("measure", r)); await this.sleep(220); } }
-      else if (act.type === "show_stats") { await tapLRK("计算", 350); }
-      else if (act.type === "power_off") { await this.sleep(600); if (this.runId === myRun) Actions.lrkPower(false); }
+      if (act.type === "power_on") {
+        s.surface = "road_dry"; Actions.lrkPower(true);
+      } else if (act.type === "sys_sync_time") {
+        s.power = true; s.screen = "main"; s.menuIdx = 3; s.sysIdx = 0; UI.renderHardware();
+        await tapLRK("确认", 380);
+        await tapLRK("确认", 450);
+        await tapLRK("确认", 450);
+        await tapLRK("取消", 300);
+      } else if (act.type === "goto_calib_new") {
+        s.power = true; s.screen = "main"; s.menuIdx = 1; UI.renderHardware(); Stage3D.updateLiveDisplays();
+        await tapLRK("确认", 380);
+        s.calibIdx = 0; UI.renderHardware();
+        await tapLRK("确认", 380);
+      } else if (act.type === "calib_create_curve") {
+        s.power = true; s.screen = "calib_new_name"; s.inputBuf = ""; UI.renderHardware();
+        for (const k of ["1", "3", "确认", "2", "3", "8", "0", "确认", "取消"]) await tapLRK(k, 300);
+      } else if (act.type === "goto_proj_new") {
+        s.power = true; s.screen = "main"; s.menuIdx = 0; UI.renderHardware(); Stage3D.updateLiveDisplays();
+        await tapLRK("确认", 400);
+        s.projIdx = 0; UI.renderHardware();
+        await tapLRK("确认", 350);
+      } else if (act.type === "proj_input_name") {
+        s.power = true; s.screen = "proj_new_name"; s.inputBuf = ""; UI.renderHardware();
+        for (const k of (act.keys || ["2","0","2","6","确认"])) await tapLRK(k, 310);
+      } else if (act.type === "proj_set_params") {
+        s.power = true; if (!s.draftProj.name) s.draftProj.name = "2026"; s.screen = "proj_new_params"; s.paramIdx = 1; s.editing = false; UI.renderHardware();
+        for (const k of ["5", "0", "确认", "↓", "2", "4", "8", "5", "确认", "↓", "↓", "确认"]) await tapLRK(k, 280);
+      } else if (act.type === "select_avg_mode") {
+        s.power = true; s.screen = "meas_mode_select"; s.modeIdx = 2; UI.renderHardware();
+        await tapLRK("确认", 360);
+      } else if (act.type === "measure_touch_error") {
+        s.power = true; s.surface = "road_dry"; s.screen = "measuring"; s.measMode = "average"; s.points = [];
+        Actions.lrkStartScan();
+        await this.sleep(900);
+        if (this.runId === myRun) Actions.lrkTouchFault();
+      } else if (act.type === "measure_point") {
+        s.power = true; s.handTouch = false; s.screen = "measuring"; s.measMode = "average";
+        await new Promise(r => Actions.lrkStartScan(r));
+      } else if (act.type === "measure_remaining_points") {
+        s.power = true; s.screen = "measuring"; s.measMode = "average";
+        while (s.points.length < 5 && this.runId === myRun) {
+          await new Promise(r => Actions.lrkStartScan(r));
+          await this.sleep(220);
+        }
+      } else if (act.type === "show_stats") {
+        await tapLRK("计算", 380);
+      } else if (act.type === "demo_data_mgmt") {
+        s.power = true; s.screen = "main"; s.menuIdx = 2; UI.renderHardware();
+        await tapLRK("确认", 380);
+        s.dataMenuIdx = 0; UI.renderHardware();
+        await tapLRK("确认", 600);
+        await tapLRK("取消", 380);
+        s.dataMenuIdx = 1; UI.renderHardware();
+        await tapLRK("确认", 500);
+        await tapLRK("确认", 500);
+        await tapLRK("取消", 500);
+      } else if (act.type === "power_off") {
+        await this.sleep(600);
+        if (this.runId === myRun) Actions.lrkPower(false);
+      }
     } else if (inst === "syd-2801f") {
       if (act.type === "level_up") Actions.penLevel();
       else if (act.type === "power_and_light") { Actions.penPower(true); await this.sleep(360); Actions.penLamp(true); }
@@ -1858,16 +2180,16 @@ const UI = {
           <button class="env-chip ${s.surface==="road_loose"?"active":""}" data-s="road_loose" type="button">松散离析</button>
         </div>
         <div style="margin-top:8px;display:flex;gap:7px;">
-          <button id="lrk-export" class="btn btn-sm btn-ok" type="button">导出实测 CSV</button>
+          <button id="lrk-export" class="btn btn-sm btn-ok" type="button">导出仿真 CSV</button>
           <button id="lrk-fault" class="btn btn-sm" style="background:#fee2e2;color:#b91c1c;" type="button">✋ 模拟扫描误触</button>
         </div>`;
       box.querySelectorAll(".env-chip").forEach(b => b.onclick = () => { s.surface = b.dataset.s; this.renderSimEnv(); this.renderHardware(); });
       document.getElementById("lrk-fault").onclick = () => Actions.lrkTouchFault();
       document.getElementById("lrk-export").onclick = () => {
         if (!s.points.length) { alert("请先完成路面密度测量。"); return; }
-        const csv = "\ufeff测点,实测密度(g/cm3),压实度(%),空隙率(%)\n" + s.points.map(p => `${p.idx},${p.density},${p.comp},${p.voids}`).join("\n");
+        const csv = "\ufeff测点,仿真密度(kg/m3),压实度(%),空隙率(%)\n" + s.points.map(p => `${p.idx},${p.density},${p.comp},${p.voids}`).join("\n");
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-        a.download = "LRK-WH802L_实测数据.csv"; a.click();
+        a.download = "LRK-WH802L_仿真数据.csv"; a.click();
       };
     } else if (State.inst === "syd-2801f") {
       const s = State.pen;
@@ -1910,36 +2232,138 @@ const UI = {
     const box = document.getElementById("panel-hardware");
     if (State.inst === "lrk-wh802l") {
       const s = State.lrk;
-      let lcdHtml = `<div style="text-align:center;padding-top:26px;opacity:0.5;font-weight:700;">[ 电源已关闭 · 请按左下角开关开机 ]</div>`;
+      let lcdHtml = `<div style="text-align:center;padding-top:42px;opacity:0.65;font-weight:700;">[ 电源已关闭 · 请按左下角开关开机 ]</div>`;
       if (s.power) {
-        const surf = { road_dry: "干燥路面", std_block: "标准块", road_wet: "明水", road_loose: "松散" }[s.surface];
-        const bar = `<div style="display:flex;justify-content:space-between;font-size:10.5px;border-bottom:1px dashed rgba(27,40,20,0.35);margin-bottom:4px;font-weight:800;"><span>LRK-WH802L | ${surf}</span><span>🔋94%</span></div>`;
-        if (s.screen === "fault") lcdHtml = bar + `<strong>!! 电磁场受扰告警 !!</strong><br/>测试期间触碰机身，数据作废<br/>[确认/取消] 返回重测`;
-        else if (s.screen === "menu") {
-          const items = ["1. 路面密度测试 (5点法)", "2. 混合料参数设置", "3. 标准块检定", "4. 钻芯标定与偏置"];
-          lcdHtml = bar + items.map((t, i) => `<div class="lrk-line ${i===s.menuIdx?"sel":""}">${i===s.menuIdx?"▶ ":"  "}${t}</div>`).join("");
-        } else if (s.screen === "std") {
-          lcdHtml = bar + `标准块参考: 2.350 g/cm³<br/>` + (s.scanning ? `扫描中 ${s.scanPct}% · 请勿触碰!` : (s.stdResult ? `实测: <strong>${s.stdResult.val.toFixed(3)}</strong> (${s.stdResult.pass?"合格":"超差"})` : `按 [确认] 开始 3 秒检定`));
-        } else if (s.screen === "params") {
-          const rows = [["最大理论密度", s.params.maxDensity.toFixed(3)+" g/cm³"], ["铺层厚度", s.params.thickness+" mm"], ["公称最大粒径", s.params.aggSize.toFixed(1)+" mm"]];
-          lcdHtml = bar + rows.map((r, i) => `<div class="lrk-line ${i===s.paramIdx?"sel":""}">${r[0]}: ${(i===s.paramIdx&&s.editing)?(s.inputBuf+"_"):r[1]}</div>`).join("");
-        } else if (s.screen === "calib") {
-          lcdHtml = bar + `仪器原始读数: 2.345<br/>输入钻芯密度: <strong>${s.inputBuf||"____"}</strong><br/>当前偏置: ${s.params.offset>=0?"+":""}${s.params.offset.toFixed(3)}`;
-        } else if (s.screen === "measure") {
+        const titleMap = {
+          main: "主菜单",
+          proj_list: "工程测试",
+          proj_new_name: "新建工程",
+          proj_new_params: "工程参数设置",
+          meas_mode_select: "工程测试",
+          measuring: s.measMode === "continuous" ? "连续测量" : (s.measMode === "single" ? "单次测量" : "平均测量"),
+          fault: "电磁场干扰告警",
+          stats: "五点统计结果",
+          calib_list: "标定模式",
+          calib_new_name: "新建曲线",
+          calib_offset: "钻芯密度标定",
+          data_menu: "数据管理",
+          data_view: `查看数据  [ ${s.dataViewIdx + 1}/ ${s.totalProjCount}]`,
+          data_detail: "工程数据详情",
+          data_del_menu: "数据删除",
+          data_del_confirm: "删除安全确认",
+          sys_menu: "系统设置",
+          sys_time: "系统时间设置"
+        };
+        const topBar = `<div class="lrk-lcd-top"><span>${titleMap[s.screen] || "主菜单"}</span><span>${s.battery}%</span></div>`;
+        let body = "";
+        let extraHint = "";
+
+        if (s.screen === "fault") {
+          body = `<div style="color:#b91c1c;font-weight:800;">!! 电磁场受扰告警 !!</div><div>检测到测试开始后触碰机身</div><div>本次测量数据已自动作废</div><div>按 [确认/取消] 返回重测</div>`;
+        } else if (s.scanning) {
+          body = `<div style="font-weight:800;">正在测量… (${s.scanPct}%)</div><div>测试开始后不能触摸仪器!</div><div style="height:8px;background:rgba(30,58,95,0.18);border-radius:4px;overflow:hidden;margin-top:6px;"><div style="height:100%;width:${s.scanPct}%;background:#1e3a5f;"></div></div>`;
+        } else if (s.screen === "main") {
+          const items = ["工程测试", "标定模式", "数据管理", "系统设置"];
+          body = items.map((t, i) => `<div class="lrk-line ${i === s.menuIdx ? "sel" : ""}"><span>${t}</span><span></span></div>`).join("");
+        } else if (s.screen === "proj_list") {
+          const rows = [{ left: "新建工程", right: "曲线" }].concat(
+            s.projects.map((p, idx) => ({ left: `[${String(idx+1).padStart(3,"0")}]${p.name}`, right: p.curveName }))
+          );
+          body = rows.map((r, i) => `<div class="lrk-line ${i === s.projIdx ? "sel" : ""}"><span>${r.left}</span><span>${r.right}</span></div>`).join("");
+        } else if (s.screen === "proj_new_name") {
+          body = `<div style="padding:14px 10px;font-size:13px;font-weight:700;">名称 &nbsp;&nbsp; ${s.inputBuf || "_"}</div>`;
+          extraHint = `<div class="lrk-hint">请输入名称或按 取消 键退出</div>`;
+        } else if (s.screen === "proj_new_params") {
+          const dp = s.draftProj;
+          const curveName = (s.curves[dp.curveIdx] || s.curves[0]).name;
+          const rows = [
+            ["路面类型", s.paveTypes[dp.paveIdx]],
+            ["路面厚度", (s.paramIdx === 1 && s.editing) ? `${s.inputBuf}_ mm` : `${dp.thickness} mm`],
+            ["理论密度", (s.paramIdx === 2 && s.editing) ? `${s.inputBuf}_ kg/m3` : `${dp.maxDensity} kg/m3`],
+            ["选择曲线", curveName],
+            ["▶ 保存并进入测量模式", ""]
+          ];
+          body = rows.map((r, i) => `<div class="lrk-line ${i === s.paramIdx ? "sel" : ""}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+          extraHint = `<div class="lrk-hint">数字键直接修改厚度/密度，[确认]保存</div>`;
+        } else if (s.screen === "meas_mode_select") {
+          const modes = ["连续测量模式", "单次测量模式", "平均测量模式"];
+          body = modes.map((m, i) => `<div class="lrk-line ${i === s.modeIdx ? "sel" : ""}"><span>${m}</span><span></span></div>`).join("");
+        } else if (s.screen === "measuring") {
           const pt = s.points[s.points.length - 1];
-          lcdHtml = bar + `已测: ${s.points.length}/5 | 理论密度:${s.params.maxDensity.toFixed(3)}<br/>` + (s.scanning ? `扫描中 ${s.scanPct}% · 立即松手!` : (pt ? `第${pt.idx}点: <strong>${pt.density.toFixed(3)}</strong> | 压实度 <strong>${pt.comp.toFixed(1)}%</strong>` : `按 [确认] 测第1点，[计算] 汇总`));
+          const avgK = s.points.length ? (s.points.reduce((a,b)=>a+b.comp,0)/s.points.length).toFixed(1) : "0.0";
+          const densStr = pt ? `${pt.density} kg/m3 (${pt.comp.toFixed(1)}%, ${avgK}%)` : `---- kg/m3 (按[确认]测量)`;
+          body = `<div>密度: <strong>${densStr}</strong></div>
+                  <div>路面类型: ${s.activeProj.paveType}</div>
+                  <div>路面厚度: ${s.activeProj.thickness}mm ${s.measMode === "average" ? `&nbsp;|&nbsp; 点数:${s.points.length}/5` : ""}</div>`;
+          extraHint = `<div class="lrk-hint">[确认]测点(松手!)  [计算]统计  [取消]返回</div>`;
         } else if (s.screen === "stats") {
-          if (!s.points.length) lcdHtml = bar + `暂无实测数据`;
+          if (!s.points.length) body = `<div>暂无实测数据，请先按 [确认] 测量</div>`;
           else {
-            const avg = s.points.reduce((a,b)=>a+b.density,0)/s.points.length;
-            const k = (avg / s.params.maxDensity) * 100;
-            lcdHtml = bar + `统计点数: ${s.points.length} | 平均密度: <strong>${avg.toFixed(3)}</strong><br/>平均压实度: <strong>${k.toFixed(1)}%</strong> (${k>=96?"达标":"偏低"})`;
+            const avgD = Math.round(s.points.reduce((a,b)=>a+b.density,0)/s.points.length);
+            const avgK = (avgD / s.activeProj.maxDensity * 100).toFixed(1);
+            const avgV = (100 - parseFloat(avgK)).toFixed(1);
+            body = `<div>工程: ${s.activeProj.name} &nbsp;|&nbsp; 点数: ${s.points.length} 点</div>
+                    <div>平均密度: <strong>${avgD} kg/m3</strong></div>
+                    <div>平均压实度: <strong>${avgK}%</strong> &nbsp; 空隙率: ${avgV}% (${parseFloat(avgK)>=96?"达标":"偏低"})</div>`;
           }
+        } else if (s.screen === "calib_list") {
+          const rows = ["新建曲线"].concat(s.curves.map(c => `${c.name} (偏置:${c.offset>=0?"+":""}${c.offset})`));
+          body = rows.map((t, i) => `<div class="lrk-line ${i === s.calibIdx ? "sel" : ""}"><span>${t}</span><span></span></div>`).join("");
+        } else if (s.screen === "calib_new_name") {
+          body = `<div style="padding:14px 10px;font-size:13px;font-weight:700;">名称 &nbsp;&nbsp; ${s.inputBuf || "_"}</div>`;
+          extraHint = `<div class="lrk-hint">请输入名称或按 取消 键退出</div>`;
+        } else if (s.screen === "calib_offset") {
+          body = `<div>新建曲线: <strong>${s.draftCurve.name}</strong></div>
+                  <div>仪器原始值: 2345 kg/m3</div>
+                  <div>输入钻芯密度: <strong>${s.inputBuf || "____"}</strong> kg/m3</div>`;
+          extraHint = `<div class="lrk-hint">输入4位钻芯密度(如2380)按[确认]反算保存</div>`;
+        } else if (s.screen === "data_menu") {
+          body = ["查看数据", "删除数据"].map((t, i) => `<div class="lrk-line ${i === s.dataMenuIdx ? "sel" : ""}"><span>${t}</span><span></span></div>`).join("");
+        } else if (s.screen === "data_view") {
+          body = s.projects.map((p, i) => {
+            const tag = `[${String(i+1).padStart(3,"0")}]${p.name}`;
+            return `<div class="lrk-line ${i === s.dataViewIdx ? "sel" : ""}"><span>${tag}--------</span><span>[${p.curveName}]</span></div>`;
+          }).join("");
+        } else if (s.screen === "data_detail") {
+          const p = s.projects[s.dataViewIdx] || s.activeProj;
+          const cnt = (p.points || []).length;
+          const avgD = cnt ? Math.round(p.points.reduce((a,b)=>a+b.density,0)/cnt) : 0;
+          const avgK = cnt ? (avgD / p.maxDensity * 100).toFixed(1) : "0.0";
+          body = `<div>工程: <strong>${p.name}</strong> &nbsp; [${p.curveName}]</div>
+                  <div>类型: ${p.paveType} / ${p.thickness}mm</div>
+                  <div>记录: ${cnt} 点 | 均值: ${avgD} kg/m3 (${avgK}%)</div>`;
+        } else if (s.screen === "data_del_menu") {
+          const items = ["删除全部工程", "删除全部曲线", "在列表中删除工程", "在列表中删除曲线"];
+          body = items.map((t, i) => `<div class="lrk-line ${i === s.dataDelIdx ? "sel" : ""}"><span>${t}</span><span></span></div>`).join("");
+        } else if (s.screen === "data_del_confirm") {
+          body = `<div style="color:#b91c1c;font-weight:800;">确认执行删除操作？</div><div>实验室公用仪器请勿误删全班工程数据！</div><div>[确认]继续 &nbsp;&nbsp; [取消]放弃</div>`;
+        } else if (s.screen === "sys_menu") {
+          const items = [
+            ["时间", s.clockSynced ? "已校准" : "待校准"],
+            ["语言", s.sysLang],
+            ["背光", s.sysBacklight],
+            ["GPS", s.sysGPS]
+          ];
+          body = items.map((r, i) => `<div class="lrk-line ${i === s.sysIdx ? "sel" : ""}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("");
+        } else if (s.screen === "sys_time") {
+          body = `<div>当前时钟: [${s.clockStr}]</div><div>按 [确认] 一键同步为当前本地时间</div><div>按 [取消] 返回系统设置</div>`;
         }
+
+        if (s.toastMsg) extraHint = `<div class="lrk-hint" style="color:#047857;">✓ ${s.toastMsg}</div>`;
+
+        const foot = `<div class="lrk-lcd-foot">
+          <div>工程: ${s.totalProjCount} &nbsp; 曲线: ${s.curves.length} &nbsp; 温度:${s.tempC.toFixed(1)}℃</div>
+          <div>[${s.clockStr}]</div>
+          ${extraHint}
+        </div>`;
+
+        lcdHtml = topBar + `<div class="lrk-lcd-body">${body}</div>` + foot;
       }
+
+      const lcdCls = !s.power ? "" : (s.sysBacklight === "关闭" ? "on dim" : "on");
       box.innerHTML = `<div class="lrk-panel">
-        <div class="lrk-head">LRK-WH802L 沥青无核密度仪（1:1 控制面板）</div>
-        <div class="lrk-lcd ${s.power?"on":""}">${lcdHtml}</div>
+        <div class="lrk-head">LRK-WH802L沥青无核密度仪</div>
+        <div class="lrk-lcd ${lcdCls}">${lcdHtml}</div>
         <div class="lrk-warn"><span style="color:#c81e1e;font-size:11.5px;font-weight:800;">测试开始后不能触摸仪器!!!</span><span style="color:#1d4ed8;font-weight:900;font-style:italic;">LRA</span></div>
         <div class="lrk-deck">
           <div class="lrk-pwr">
@@ -2059,11 +2483,11 @@ const UI = {
         flags: State.lrk.flags, penalty: State.lrk.touchFaultCount * 5,
         extra: `（违规触碰 ${State.lrk.touchFaultCount} 次）`,
         tasks: [
-          ["stdDone", "第 1 关：切至“标准校准块”开机完成标准块检定合格"],
-          ["maxDSet", "第 2 关：进入参数设置，将最大理论密度修改为 2.512"],
-          ["thickSet", "第 3 关：将铺层厚度修改为 40 mm 并保存"],
-          ["pts3Done", "第 4 关：进入路面密度测试，无触碰完成 ≥3 点测量"],
-          ["statsDone", "第 5 关：按【计算】键输出统计压实度"]
+          ["timeSynced", "第 1 关：开机进入【系统设置】→【时间】，校准系统时钟"],
+          ["projSetup", "第 2 关：进入【工程测试】→【新建工程】，设厚度 40mm、理论密度 2512 kg/m3 并保存"],
+          ["avg3Done", "第 3 关：选择【平均测量模式】，无触碰完成至少 3 点测量"],
+          ["statsDone", "第 4 关：按【计算】键汇总平均密度(kg/m3)与压实度(%)"],
+          ["dataViewed", "第 5 关：返回主菜单进入【数据管理】→【查看数据】核对存档"]
         ]
       },
       "syd-2801f": {
@@ -2112,43 +2536,40 @@ const UI = {
       const sid = document.getElementById("stu-id").value.trim() || "未填写学号";
       cert.classList.remove("hidden");
       cert.innerHTML = `<div style="font-weight:800;color:var(--brand);margin-bottom:5px;">🎓 ${INST_META[State.inst].title} · 考核通过凭证</div>
-        <div style="font-size:12.5px;line-height:1.7;">学生：<strong></strong> | 学号：<strong></strong><br/>成绩：<strong>${score} 分</strong>${map.extra}<br/>时间：${new Date().toLocaleString("zh-CN")}</div>
+        <div style="font-size:12.5px;line-height:1.7;">学生：<strong>${nm}</strong> | 学号：<strong>${sid}</strong><br/>成绩：<strong>${score} 分</strong>${map.extra}<br/>时间：${new Date().toLocaleString("zh-CN")}</div>
         <div style="font-size:11px;color:var(--muted);margin-top:4px;">请直接手机截图提交给指导老师</div>`;
-      const fields = cert.querySelectorAll("strong");
-      fields[0].textContent = nm; fields[1].textContent = sid;
     } else cert.classList.add("hidden");
   },
 
   renderManual() {
     const box = document.getElementById("panel-manual");
-    box.oninput = box.onchange = null;
     const printBtn = `<button class="btn btn-sm btn-primary no-print" onclick="window.print()" type="button">打印 A4 纸质版</button>`;
     if (State.inst === "lrk-wh802l") {
       box.innerHTML = `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">LRK-WH802L 标准操作规程</h3>${printBtn}</div>
-        <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">依据：《公路路基路面现场测试规程》JTG 3450—2019（T 0925）</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">LRK-WH802L 真机标准操作规程</h3>${printBtn}</div>
+        <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">北京联睿科原厂固件菜单版 · 依据 JTG 3450—2019（T 0925）</p>
         <ol style="font-size:12.5px;line-height:1.68;padding-left:18px;margin:0;">
-          <li><strong>标准块核验</strong>：放于标准块开机执行标准块检定，确保误差在允许范围内。</li>
-          <li><strong>参数设置</strong>：逐项输入最大理论密度（如 AC-13 常用 2.485 g/cm³）、铺层厚度（mm）和公称最大粒径（mm）。</li>
-          <li><strong>钻芯标定</strong>：新混合料首次检测前，输入现场钻芯毛体积密度，自动写入偏置修正值。</li>
-          <li><strong>五点梅花实测</strong>：清扫测点无明水浮料，按【确认】后<strong>立即撤手（测试中严禁触碰仪器）</strong>，3 秒读数并顺时针完成四周 15 cm 五点测量。</li>
-          <li><strong>统计关机</strong>：按【计算】汇总压实度，实验后关机干布擦净底盘装箱。</li>
+          <li><strong>开机与校时</strong>：打开左下角电源开关进入主菜单（工程测试 / 标定模式 / 数据管理 / 系统设置）。若左下角时间复位为 2000-01-01，先入【系统设置】→【时间】校准。</li>
+          <li><strong>标定模式（新混合料）</strong>：进入【标定模式】→【新建曲线】，输入曲线名称并录入现场钻芯实测密度（kg/m³）反算偏置。</li>
+          <li><strong>新建工程与参数</strong>：进入【工程测试】→【新建工程】，设置工程编号、路面类型（如 AC-13 面层）、路面厚度（mm）及最大理论密度（kg/m³，1 g/cm³ = 1000 kg/m³）。</li>
+          <li><strong>模式选择与防触碰实测</strong>：选择【平均测量模式】（或连续/单次测量）。清扫测点无明水，按【确认】后<strong>立即撤手（测试开始后不能触摸仪器!!!）</strong>，读取密度（kg/m³）与括号内压实度（%），顺时针完成四周 15 cm 五点测量后按【计算】汇总。</li>
+          <li><strong>数据管理与充电维护</strong>：可在【数据管理】→【查看数据】核对历史记录，<strong>慎用【数据删除】中的全部删除项</strong>；充电器亮红灯为充电中，转绿灯即充满。</li>
         </ol></div>
-        <div class="card"><h4 style="margin:0 0 6px;font-size:13.5px;">随堂五点实验记录表（自动计算）</h4>
-        <div style="font-size:12px;margin-bottom:6px;">最大理论密度：<input id="m-maxd" type="number" step="0.001" value="2.485" style="width:76px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;" /> g/cm³</div>
-        <table class="manual-table"><thead><tr><th>测点</th><th>密度(g/cm³)</th><th>压实度(%)</th><th>空隙率(%)</th></tr></thead>
-        <tbody id="m-tbody">${[1,2,3,4,5].map(i=>`<tr><td>第${i}点</td><td><input class="m-d" type="number" step="0.001" placeholder="2.360"/></td><td class="m-k">—</td><td class="m-v">—</td></tr>`).join("")}</tbody>
+        <div class="card"><h4 style="margin:0 0 6px;font-size:13.5px;">随堂五点实验记录表（真机单位 kg/m³ 自动计算）</h4>
+        <div style="font-size:12px;margin-bottom:6px;">最大理论密度：<input id="m-maxd" type="number" step="1" value="2485" style="width:76px;padding:3px;border:1px solid #cbd5e1;border-radius:5px;" /> kg/m³</div>
+        <table class="manual-table"><thead><tr><th>测点</th><th>密度(kg/m³)</th><th>压实度(%)</th><th>空隙率(%)</th></tr></thead>
+        <tbody id="m-tbody">${[1,2,3,4,5].map(i=>`<tr><td>第${i}点</td><td><input class="m-d" type="number" step="1" placeholder="2385"/></td><td class="m-k">—</td><td class="m-v">—</td></tr>`).join("")}</tbody>
         <tfoot><tr style="font-weight:700;background:#eff6ff;"><td>均值</td><td id="m-ad">—</td><td id="m-ak">—</td><td id="m-av">—</td></tr></tfoot></table></div>`;
       const calc = () => {
-        const md = parseFloat(document.getElementById("m-maxd").value) || 2.485;
+        const md = parseFloat(document.getElementById("m-maxd").value) || 2485;
         let sum = 0, cnt = 0;
         box.querySelectorAll("#m-tbody tr").forEach(tr => {
           const v = parseFloat(tr.querySelector(".m-d").value);
           if (!isNaN(v) && v > 0) { const k = v / md * 100; tr.querySelector(".m-k").textContent = k.toFixed(1)+"%"; tr.querySelector(".m-v").textContent = (100-k).toFixed(1)+"%"; sum += v; cnt++; }
         });
-        if (cnt) { const ad = sum/cnt, ak = ad/md*100; document.getElementById("m-ad").textContent = ad.toFixed(3); document.getElementById("m-ak").textContent = ak.toFixed(1)+"%"; document.getElementById("m-av").textContent = (100-ak).toFixed(1)+"%"; }
+        if (cnt) { const ad = Math.round(sum/cnt), ak = ad/md*100; document.getElementById("m-ad").textContent = ad; document.getElementById("m-ak").textContent = ak.toFixed(1)+"%"; document.getElementById("m-av").textContent = (100-ak).toFixed(1)+"%"; }
       };
-      box.oninput = calc;
+      box.addEventListener("input", calc);
     } else if (State.inst === "syd-2801f") {
       box.innerHTML = `<div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">SYD-2801F 针入度试验规程</h3>${printBtn}</div>
@@ -2165,14 +2586,14 @@ const UI = {
         <tr><td>第2点</td><td><input class="mp-in" type="number" step="0.1" placeholder="69.1"/></td><td>点距≥10mm</td></tr>
         <tr><td>第3点</td><td><input class="mp-in" type="number" step="0.1" placeholder="67.9"/></td><td>已擦净针尖</td></tr></tbody>
         <tfoot><tr style="font-weight:700;background:#eff6ff;"><td>结果</td><td id="mp-avg">—</td><td id="mp-jdg">待输入</td></tr></tfoot></table></div>`;
-      box.oninput = () => {
+      box.addEventListener("input", () => {
         const vs = [...box.querySelectorAll(".mp-in")].map(i=>parseFloat(i.value)).filter(v=>!isNaN(v));
         if (vs.length === 3) {
           const avg = Math.round(vs.reduce((a,b)=>a+b,0)/3), diff = +(Math.max(...vs)-Math.min(...vs)).toFixed(1);
           document.getElementById("mp-avg").textContent = avg + " (0.1mm)";
           document.getElementById("mp-jdg").textContent = `极差 ${diff} (${diff<=4?"合格":"超差"})`;
         }
-      };
+      });
     } else if (State.inst === "bm-x5") {
       box.innerHTML = `<div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">BM-X5 摆式摩擦系数规程</h3>${printBtn}</div>
@@ -2196,7 +2617,7 @@ const UI = {
           document.getElementById("mb-res").textContent = `均值=${avg} | 极差=${diff}(${diff<=3?"合格":"超差"}) | BPN20 = ${Math.round(avg+d)}`;
         }
       };
-      box.oninput = box.onchange = calc;
+      box.addEventListener("input", calc); box.addEventListener("change", calc);
     } else {
       box.innerHTML = `<div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;font-size:14.5px;">SYD-2806F 沥青软化点规程</h3>${printBtn}</div>
@@ -2210,14 +2631,14 @@ const UI = {
         <div class="card"><h4 style="margin:0 0 6px;font-size:13.5px;">双球软化点记录表（自动修约至 0.5℃）</h4>
         <table class="manual-table"><thead><tr><th>左球 T1 (℃)</th><th>右球 T2 (℃)</th><th>温差 (℃)</th><th>软化点 (℃)</th></tr></thead>
         <tbody><tr><td><input id="ms-1" type="number" step="0.1" placeholder="47.4"/></td><td><input id="ms-2" type="number" step="0.1" placeholder="47.9"/></td><td id="ms-d">—</td><td id="ms-f" style="font-weight:700;color:var(--brand);">—</td></tr></tbody></table></div>`;
-      box.oninput = () => {
+      box.addEventListener("input", () => {
         const a = parseFloat(document.getElementById("ms-1").value), b = parseFloat(document.getElementById("ms-2").value);
         if (!isNaN(a) && !isNaN(b)) {
           const d = +(Math.abs(a-b)).toFixed(1), f = (Math.round(((a+b)/2)*2)/2).toFixed(1);
           document.getElementById("ms-d").textContent = d + (d<=1.0?" (合格)":" (>1.0)");
           document.getElementById("ms-f").textContent = f + " ℃";
         }
-      };
+      });
     }
   },
 
@@ -2294,7 +2715,7 @@ const UI = {
   let initInst = "lrk-wh802l";
   try {
     const q = new URLSearchParams(location.search).get("inst") || location.hash.replace("#", "");
-    if (Object.hasOwnProperty.call(INST_META, q)) initInst = q;
+    if (INST_META[q]) initInst = q;
   } catch (e) {}
   UI.switchInst(initInst);
 })();
